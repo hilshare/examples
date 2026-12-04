@@ -1,0 +1,165 @@
+name: Board
+
+# This workflow builds the six TABs on hosted runners and runs each one on each board of the
+# HILShare service. The build jobs run the code of the repository with no OIDC token. The board
+# job runs the action on the TABs of the build jobs, and no code of the repository. No job needs
+# a secret.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to a pull request replaces its queued jobs. A cancelled or expired job counts as a run.
+concurrency:
+  group: board-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  rust:
+    name: Rust build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Each example has the same rust-toolchain.toml.
+      - name: Toolchain
+        working-directory: rust/cryptography
+        run: rustup toolchain install
+      - name: Restore elf2tab
+        id: elf2tab
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cargo/bin/elf2tab
+          key: elf2tab-0.13.0-ubuntu-24.04
+      - name: elf2tab
+        if: ${{ steps.elf2tab.outputs.cache-hit != 'true' }}
+        run: cargo install elf2tab --version 0.13.0 --locked
+      # build.rs needs a board name, so clippy checks the build of one board.
+      - name: Format, clippy and the TABs
+        run: |
+          mkdir -p tabs
+          for example in competitive-programming cryptography fourier-transform; do
+            (cd "rust/$example" && cargo fmt --check && HILSHARE_BOARD=nucleo-f411re cargo clippy --release -- -D warnings && ./build-tab.sh)
+            cp "rust/$example/target/tab/$example-rust.tab" tabs/
+          done
+      - name: Upload the TABs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rust-tabs
+          path: tabs/*.tab
+          if-no-files-found: error
+          retention-days: 7
+
+  cpp:
+    name: C++ build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # libtock-c selects its precompiled newlib and libc++ from the major version of each
+      # compiler. Ubuntu 24.04 gives GCC 13.
+      - name: Arm and RISC-V toolchains
+        run: sudo apt-get update && sudo apt-get install --yes gcc-arm-none-eabi gcc-riscv64-unknown-elf
+      - name: Restore elf2tab
+        id: elf2tab
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cargo/bin/elf2tab
+          key: elf2tab-0.13.0-ubuntu-24.04
+      - name: elf2tab
+        if: ${{ steps.elf2tab.outputs.cache-hit != 'true' }}
+        run: cargo install elf2tab --version 0.13.0 --locked
+      # Each example has its own libtock-c checkout, with newlib and libc++ inside it.
+      - name: Restore the dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: cpp/*/third-party
+          key: third-party-${{ hashFiles('cpp/*/fetch-dependencies.sh', 'cpp/*/libtock-c-init-array.patch') }}
+      - name: Build the TABs
+        run: |
+          mkdir -p tabs
+          for example in competitive-programming cryptography fourier-transform; do
+            (cd "cpp/$example" && ./fetch-dependencies.sh && ./build-tab.sh)
+            cp "cpp/$example/build/$example-cpp.tab" tabs/
+          done
+      - name: Upload the TABs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cpp-tabs
+          path: tabs/*.tab
+          if-no-files-found: error
+          retention-days: 7
+
+  board:
+    name: board
+    needs: [rust, cpp]
+    # A pull request from a fork or from Dependabot gets no OIDC token. The check stays green with
+    # the builds alone, and the apps get their board runs after the merge.
+    if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]') }}
+    runs-on: ubuntu-24.04
+    # The six steps take about 6 minutes on the boards. The rest of the limit holds a queue.
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Download the Rust TABs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: rust-tabs
+          path: tabs
+      - name: Download the C++ TABs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cpp-tabs
+          path: tabs
+      # An owner has one active job on each board, so the steps run in sequence. The boards of a
+      # step run at one time.
+      - name: Rust, competitive programming
+        uses: hilshare/action@v1
+        with:
+          app: tabs/competitive-programming-rust.tab
+          board: all
+      - name: Rust, cryptography
+        uses: hilshare/action@v1
+        with:
+          app: tabs/cryptography-rust.tab
+          board: all
+      - name: Rust, Fourier transform
+        uses: hilshare/action@v1
+        with:
+          app: tabs/fourier-transform-rust.tab
+          board: all
+      - name: C++, competitive programming
+        uses: hilshare/action@v1
+        with:
+          app: tabs/competitive-programming-cpp.tab
+          board: all
+      - name: C++, cryptography
+        uses: hilshare/action@v1
+        with:
+          app: tabs/cryptography-cpp.tab
+          board: all
+      - name: C++, Fourier transform
+        uses: hilshare/action@v1
+        with:
+          app: tabs/fourier-transform-cpp.tab
+          board: all
