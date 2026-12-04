@@ -87,12 +87,8 @@ jobs:
       - name: elf2tab
         if: ${{ steps.elf2tab.outputs.cache-hit != 'true' }}
         run: cargo install elf2tab --version 0.13.0 --locked
-      # Each example has its own libtock-c checkout, with newlib and libc++ inside it.
-      - name: Restore the dependencies
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: cpp/*/third-party
-          key: third-party-${{ hashFiles('cpp/*/fetch-dependencies.sh', 'cpp/*/libtock-c-init-array.patch') }}
+      # Each example has its own libtock-c checkout, with newlib and libc++ inside it. A cache of the
+      # three checkouts fills the disk of the runner when it is restored, so each run downloads them.
       - name: Build the TABs
         run: |
           mkdir -p tabs
