@@ -42,32 +42,32 @@ const AES128_BUFFER_LAST_BLOCK: [u8; 16] = [
     0x08, 0x1a, 0x4a, 0xfd, 0x56, 0x27, 0xe2, 0x0c, 0xf0, 0x6b, 0x36, 0x81, 0x2c, 0x68, 0x29, 0xe9,
 ];
 const SHA256_ABC_BUDGET: Budget = Budget {
-    nucleo_f411re: 1_000_000,
-    raspberry_pi_pico_2: 1_000_000,
-    xiao_esp32c3: 1_000_000,
-    nrf52840_dk: 1_000_000,
-    nucleo_h753zi: 1_000_000,
+    nucleo_f411re: 37,
+    raspberry_pi_pico_2: 448,
+    xiao_esp32c3: 671,
+    nrf52840_dk: 103,
+    nucleo_h753zi: 13,
 };
 const SHA256_4096_BYTES_BUDGET: Budget = Budget {
-    nucleo_f411re: 1_000_000,
-    raspberry_pi_pico_2: 1_000_000,
-    xiao_esp32c3: 1_000_000,
-    nrf52840_dk: 1_000_000,
-    nucleo_h753zi: 1_000_000,
+    nucleo_f411re: 2119,
+    raspberry_pi_pico_2: 1679,
+    xiao_esp32c3: 2674,
+    nrf52840_dk: 6281,
+    nucleo_h753zi: 728,
 };
 const AES128_FIPS197_BUDGET: Budget = Budget {
-    nucleo_f411re: 1_000_000,
-    raspberry_pi_pico_2: 1_000_000,
-    xiao_esp32c3: 1_000_000,
-    nrf52840_dk: 1_000_000,
-    nucleo_h753zi: 1_000_000,
+    nucleo_f411re: 53,
+    raspberry_pi_pico_2: 158,
+    xiao_esp32c3: 275,
+    nrf52840_dk: 128,
+    nucleo_h753zi: 15,
 };
 const AES128_4096_BYTES_BUDGET: Budget = Budget {
-    nucleo_f411re: 1_000_000,
-    raspberry_pi_pico_2: 1_000_000,
-    xiao_esp32c3: 1_000_000,
-    nrf52840_dk: 1_000_000,
-    nucleo_h753zi: 1_000_000,
+    nucleo_f411re: 13054,
+    raspberry_pi_pico_2: 7239,
+    xiao_esp32c3: 7456,
+    nrf52840_dk: 33000,
+    nucleo_h753zi: 3691,
 };
 
 /// Bytes as lowercase hexadecimal, with no separator.

@@ -30,11 +30,11 @@ const LOW_TONE_POWER: f32 = 16384.0;
 const HIGH_TONE_POWER: f32 = 4096.0;
 const POWER_TOLERANCE: f32 = 0.02;
 const REAL_TRANSFORM_256_BUDGET: Budget = Budget {
-    nucleo_f411re: 1_000_000,
-    raspberry_pi_pico_2: 1_000_000,
-    xiao_esp32c3: 1_000_000,
-    nrf52840_dk: 1_000_000,
-    nucleo_h753zi: 1_000_000,
+    nucleo_f411re: 5695,
+    raspberry_pi_pico_2: 4577,
+    xiao_esp32c3: 3423,
+    nrf52840_dk: 18221,
+    nucleo_h753zi: 2941,
 };
 
 /// The largest bin, the second largest bin, and whether the power of each tone is within

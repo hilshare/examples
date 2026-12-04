@@ -56,7 +56,21 @@ A run of `cryptography-rust` on a Nucleo-F411RE with HILShare kernel `0.4.1`. `�
 `0x1E`. The kernel prints the lines that start with `␞`, and the app prints the other lines.
 
 ```
-Measured in the first run on the boards.
+␞HILSHARE_KERNEL_BOOT version=0.4.1 clock_hz=100000000
+␞HILSHARE_KERNEL_APP_START name=cryptography-rust
+HILSHARE_START_EXECUTION
+HILSHARE_FIRMWARE=0.1.0
+running sha256_abc
+HILSHARE_CHECK name=sha256_abc status=PASS answer=ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad cycles=3323 us=33.23 overhead_us=15.46 budget_us=37 stack_bytes=5416
+running sha256_4096_bytes
+HILSHARE_CHECK name=sha256_4096_bytes status=PASS answer=d41d438c379110c7f7b2c561b1f04f26c1b4549110791f8e022f48974280c13e cycles=192555 us=1925.55 overhead_us=15.46 budget_us=2119 stack_bytes=5416
+running aes128_fips197
+HILSHARE_CHECK name=aes128_fips197 status=PASS answer=69c4e0d86a7b0430d8cdb78070b4c55a cycles=4746 us=47.46 overhead_us=15.46 budget_us=53 stack_bytes=5416
+running aes128_4096_bytes
+HILSHARE_CHECK name=aes128_4096_bytes status=PASS answer=081a4afd5627e20cf06b36812c6829e9 cycles=1186690 us=11866.90 overhead_us=15.46 budget_us=13054 stack_bytes=5416
+HILSHARE_CHECKS_PASSED=4/4
+HILSHARE_RESULT=PASS
+␞HILSHARE_KERNEL_APP_EXIT name=cryptography-rust code=0 flash=32768 ram=32768 stack=5632 heap=0 grants=1196 syscalls=1247 timeslices=0
 ```
 
 ## Contribute

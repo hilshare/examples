@@ -43,10 +43,10 @@ constexpr Bytes<32> sha256_buffer{{0xd4, 0x1d, 0x43, 0x8c, 0x37, 0x91, 0x10, 0xc
                                    0x1f, 0x8e, 0x02, 0x2f, 0x48, 0x97, 0x42, 0x80, 0xc1, 0x3e}};
 constexpr Bytes<16> aes128_buffer_last_block{{0x08, 0x1a, 0x4a, 0xfd, 0x56, 0x27, 0xe2, 0x0c,
                                               0xf0, 0x6b, 0x36, 0x81, 0x2c, 0x68, 0x29, 0xe9}};
-constexpr Budget sha256_abc_budget{1000000, 1000000, 1000000, 1000000, 1000000};
-constexpr Budget sha256_4096_bytes_budget{1000000, 1000000, 1000000, 1000000, 1000000};
-constexpr Budget aes128_fips197_budget{1000000, 1000000, 1000000, 1000000, 1000000};
-constexpr Budget aes128_4096_bytes_budget{1000000, 1000000, 1000000, 1000000, 1000000};
+constexpr Budget sha256_abc_budget{105, 218, 260, 370, 23};
+constexpr Budget sha256_4096_bytes_budget{4171, 2592, 3158, 14277, 980};
+constexpr Budget aes128_fips197_budget{22, 230, 226, 50, 9};
+constexpr Budget aes128_4096_bytes_budget{5215, 2582, 2663, 12896, 2142};
 
 // buffer[index] = (index × 31 + 7) mod 256.
 uint8_t buffer[buffer_length];

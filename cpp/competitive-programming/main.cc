@@ -19,9 +19,9 @@ constexpr int edit_distance_expected = 25;
 
 constexpr uint32_t queens = 8;
 constexpr int eight_queens_expected = 92;
-constexpr Budget primes_below_100000_budget{1000000, 1000000, 1000000, 1000000, 1000000};
-constexpr Budget edit_distance_budget{1000000, 1000000, 1000000, 1000000, 1000000};
-constexpr Budget eight_queens_budget{1000000, 1000000, 1000000, 1000000, 1000000};
+constexpr Budget primes_below_100000_budget{10417, 5850, 7005, 33389, 1504};
+constexpr Budget edit_distance_budget{2502, 1465, 2443, 8918, 1362};
+constexpr Budget eight_queens_budget{1095, 682, 653, 2844, 438};
 
 // The primes below limit: a sieve of Eratosthenes over the odd numbers, one bit each.
 uint32_t primes_below(uint32_t limit) {
