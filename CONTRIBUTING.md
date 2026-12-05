@@ -1,9 +1,9 @@
 # Contribute
 
-A pull request is welcome. Open an issue first for a large change.
+Pull requests are welcome. For anything big, open an issue first so we can talk it over.
 
-Before you open a pull request, build the TAB of each example that you change. A pull request from
-a fork gets its build, and its board run comes after the merge.
+Before you open a pull request, build the TAB of each example you changed. A pull request from a
+fork gets its build right away, and its board run happens after the merge.
 
-Each example is `board/` of a template with its checks, and a library for some. Keep the build
-files the same as the template.
+Each example is `board/` of a template plus its checks, and two of them add a library. Keep the
+build files the same as the template's, so every example stays a plain copy of it.

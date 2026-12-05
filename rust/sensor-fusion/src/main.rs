@@ -1,5 +1,5 @@
 //! The Madgwick filter of `ahrs`: gyroscope, accelerometer and magnetometer samples of a level
-//! turn at 30°/s, in, and the heading of the board, out.
+//! turn at 30°/s go in, and the heading of the board comes out.
 
 #![no_main]
 #![no_std]

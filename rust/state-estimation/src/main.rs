@@ -1,5 +1,5 @@
-//! The Kalman filter of `adskalman`: a robot at constant velocity, position readings with
-//! ±0.5 m of noise in, and the position and velocity of the robot, out.
+//! The Kalman filter of `adskalman`: position readings of a robot at constant velocity, with
+//! ±0.5 m of noise, go in, and the position and velocity of the robot come out.
 
 #![no_main]
 #![no_std]

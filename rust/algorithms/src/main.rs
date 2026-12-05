@@ -63,7 +63,7 @@ const MEDIAN_FILTER_1024_SAMPLES_BUDGET: Budget = Budget {
     nucleo_h753zi: 485,
 };
 
-// The inputs and the A* arrays are statics: with the 6 KB sieve frame, they do not fit the 16 KB
+// The inputs and the A* arrays are statics: with the 6 KB sieve frame, they don't fit in the 16 KB
 // stack.
 static mut OCCUPANCY_GRID: [bool; CELL_COUNT] = [false; CELL_COUNT];
 static mut SENSOR_SAMPLES: [u16; FILTER_SAMPLE_COUNT] = [0; FILTER_SAMPLE_COUNT];
@@ -105,7 +105,7 @@ fn main() {
 }
 
 /// The primes below `limit`: a sieve of Eratosthenes over the odd numbers, one bit each.
-/// Each task is `inline(never)`, so its arrays are in its own frame and not in that of `main`.
+/// Each task is `inline(never)`, so its arrays live in its own frame, not in the one of `main`.
 #[inline(never)]
 fn primes_below(limit: u32) -> u32 {
     let mut composite = [0u32; SIEVE_WORDS];

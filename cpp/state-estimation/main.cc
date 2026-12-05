@@ -1,5 +1,5 @@
-// The Kalman filter of TinyEKF, with a linear model: a robot at constant velocity, position
-// readings with ±0.5 m of noise in, and the position and velocity of the robot, out.
+// The Kalman filter of TinyEKF, with a linear model: position readings of a robot at constant
+// velocity, with ±0.5 m of noise, go in, and the position and velocity of the robot come out.
 
 #include <math.h>
 #include <stdint.h>
@@ -91,7 +91,7 @@ ekf_t initial_estimate() {
   return filter;
 }
 
-// One predict and update step. False if the innovation covariance does not invert.
+// One predict and update step. False if the innovation covariance doesn't invert.
 bool step(ekf_t& filter, const float reading[EKF_M]) {
   const float predicted[EKF_N] = {filter.x[0] + t * filter.x[2], filter.x[1] + t * filter.x[3], filter.x[2],
                                   filter.x[3]};

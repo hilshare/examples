@@ -1,5 +1,5 @@
 // The AHRS of x-io Fusion: gyroscope, accelerometer and magnetometer samples of a level turn at
-// 30°/s, in, and the heading of the board, out.
+// 30°/s go in, and the heading of the board comes out.
 
 #include <Fusion.h>
 
