@@ -37,7 +37,7 @@ jobs:
           persist-credentials: false
       # Each example has the same rust-toolchain.toml.
       - name: Toolchain
-        working-directory: rust/cryptography
+        working-directory: rust/algorithms
         run: rustup toolchain install
       # The registry, the git checkout of libtock-rs and the build of each board of each example.
       - name: Restore the Cargo cache
@@ -61,7 +61,7 @@ jobs:
       - name: Format, clippy and the TABs
         run: |
           mkdir -p tabs
-          for example in competitive-programming cryptography fourier-transform; do
+          for example in algorithms sensor-fusion state-estimation; do
             (cd "rust/$example" && cargo fmt --check && HILSHARE_BOARD=nucleo-f411re cargo clippy --release -- -D warnings && ./build-tab.sh)
             cp "rust/$example/target/tab/$example-rust.tab" tabs/
           done
@@ -102,7 +102,7 @@ jobs:
       - name: Build the TABs
         run: |
           mkdir -p tabs
-          for example in competitive-programming cryptography fourier-transform; do
+          for example in algorithms sensor-fusion state-estimation; do
             (cd "cpp/$example" && ./fetch-dependencies.sh && ./build-tab.sh)
             cp "cpp/$example/build/$example-cpp.tab" tabs/
           done
@@ -136,33 +136,33 @@ jobs:
           path: tabs
       # An owner has one active job on each board, so the steps run in sequence. The boards of a
       # step run at one time.
-      - name: Rust, competitive programming
+      - name: Rust, sensor fusion
         uses: hilshare/action@v1
         with:
-          app: tabs/competitive-programming-rust.tab
+          app: tabs/sensor-fusion-rust.tab
           board: all
-      - name: Rust, cryptography
+      - name: Rust, state estimation
         uses: hilshare/action@v1
         with:
-          app: tabs/cryptography-rust.tab
+          app: tabs/state-estimation-rust.tab
           board: all
-      - name: Rust, Fourier transform
+      - name: Rust, algorithms
         uses: hilshare/action@v1
         with:
-          app: tabs/fourier-transform-rust.tab
+          app: tabs/algorithms-rust.tab
           board: all
-      - name: C++, competitive programming
+      - name: C++, sensor fusion
         uses: hilshare/action@v1
         with:
-          app: tabs/competitive-programming-cpp.tab
+          app: tabs/sensor-fusion-cpp.tab
           board: all
-      - name: C++, cryptography
+      - name: C++, state estimation
         uses: hilshare/action@v1
         with:
-          app: tabs/cryptography-cpp.tab
+          app: tabs/state-estimation-cpp.tab
           board: all
-      - name: C++, Fourier transform
+      - name: C++, algorithms
         uses: hilshare/action@v1
         with:
-          app: tabs/fourier-transform-cpp.tab
+          app: tabs/algorithms-cpp.tab
           board: all

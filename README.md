@@ -3,48 +3,18 @@
 [![Tested on HILShare](https://img.shields.io/badge/tested_on-HILShare-2457c5)](https://hilshare.dev)
 [![Board](https://github.com/hilshare/examples/actions/workflows/board.yml/badge.svg)](https://github.com/hilshare/examples/actions/workflows/board.yml)
 
-Six small apps with real libraries, three in Rust and three in C++. Every push runs all six on the
-five dev boards on my desk: a Nucleo-F411RE, a Raspberry Pi Pico 2, a XIAO ESP32-C3, an
-nRF52840-DK and a Nucleo-H753ZI. The same library source runs on four different cores: Arm
-Cortex-M4, Cortex-M33 and Cortex-M7, and the RISC-V core of the XIAO.
+Six small apps, three in Rust and three in C++. Every push runs all six on the five dev boards on
+my desk: a Nucleo-F411RE, a Raspberry Pi Pico 2, a XIAO ESP32-C3, an nRF52840-DK and a
+Nucleo-H753ZI. The same source runs on four different cores: Arm Cortex-M4, Cortex-M33 and
+Cortex-M7, and the RISC-V core of the XIAO.
 
-| Example | Rust | C++ |
-|---|---|---|
-| SHA-256 and AES-128 | [rust/cryptography](rust/cryptography), with RustCrypto `sha2` and `aes` | [cpp/cryptography](cpp/cryptography), with Mbed TLS |
-| A 256-point real FFT | [rust/fourier-transform](rust/fourier-transform), with `microfft` | [cpp/fourier-transform](cpp/fourier-transform), with KISS FFT |
-| Three classic puzzles: primes, edit distance, 8 queens | [rust/competitive-programming](rust/competitive-programming) | [cpp/competitive-programming](cpp/competitive-programming) |
-
-## The figures
-
-The time of each check on each board, in microseconds, from one run on 2026-12-05. Each one is the
-mean of 5 timed runs after a warm-up.
-
-| Example | Check | Nucleo-F411RE | Raspberry Pi Pico 2 | XIAO ESP32-C3 | nRF52840-DK | Nucleo-H753ZI |
-|---|---|---:|---:|---:|---:|---:|
-| `competitive-programming-rust` | `primes_below_100000` | 10,978 | 5,553 | 6,054 | 16,341 | 1,285 |
-| `competitive-programming-rust` | `edit_distance` | 2,816 | 1,637 | 2,099 | 4,490 | 467 |
-| `competitive-programming-rust` | `eight_queens` | 1,055 | 636 | 648 | 1,648 | 149 |
-| `competitive-programming-cpp` | `primes_below_100000` | 9,469 | 5,296 | 6,353 | 14,871 | 1,230 |
-| `competitive-programming-cpp` | `edit_distance` | 2,699 | 1,539 | 2,235 | 4,255 | 378 |
-| `competitive-programming-cpp` | `eight_queens` | 995 | 605 | 587 | 1,554 | 138 |
-| `cryptography-rust` | `sha256_abc` | 32.6 | 70.3 | 392 | 62.7 | 5.5 |
-| `cryptography-rust` | `sha256_4096_bytes` | 1,914 | 1,229 | 2,276 | 3,722 | 252 |
-| `cryptography-rust` | `aes128_fips197` | 47.2 | 26.5 | 34.1 | 76.5 | 5.9 |
-| `cryptography-rust` | `aes128_4096_bytes` | 11,894 | 6,491 | 6,561 | 18,850 | 1,412 |
-| `cryptography-cpp` | `sha256_abc` | 94.7 | 80.2 | 59.1 | 149 | 10.9 |
-| `cryptography-cpp` | `sha256_4096_bytes` | 3,792 | 2,280 | 2,719 | 5,891 | 418 |
-| `cryptography-cpp` | `aes128_fips197` | 19.5 | 22.4 | 6.8 | 30.8 | 1.9 |
-| `cryptography-cpp` | `aes128_4096_bytes` | 4,741 | 1,948 | 2,201 | 7,546 | 425 |
-| `fourier-transform-rust` | `real_transform_256` | 5,148 | 3,571 | 2,915 | 8,501 | 940 |
-| `fourier-transform-cpp` | `kiss_fftr_alloc` | 9,302 | 5,927 | 11,483 | 15,259 | 1,709 |
-| `fourier-transform-cpp` | `real_transform_256` | 3,070 | 2,152 | 3,611 | 5,171 | 623 |
-
-Before you compare these with a datasheet:
-
-- Every board runs these with software floating point, which is why the FFTs are slow.
-- These are warm-cache figures. Cold, a short check like `sha256_abc` is a lot slower on the
-  Pico 2 and the XIAO, which run code from external flash.
-- These are real boards, so the next run gives figures that are a little different.
+| Example | What it does | Rust | C++ |
+|---|---|---|---|
+| **With libraries** | | | |
+| Sensor fusion | Gyro, accelerometer and magnetometer in, orientation out. It's what a drone's flight controller runs. | [`ahrs`](rust/sensor-fusion) | [x-io Fusion](cpp/sensor-fusion) |
+| State estimation | A Kalman filter that tracks a robot's position and speed from noisy readings. | [`adskalman`](rust/state-estimation) | [TinyEKF](cpp/state-estimation) |
+| **No libraries** | | | |
+| Algorithms | A prime sieve, an A* path across a grid map, and a median filter, written the same way in both languages. Raw CPU speed, and Rust vs C++ head to head. | [plain Rust](rust/algorithms) | [plain C++](cpp/algorithms) |
 
 ## Try it with your own library
 
@@ -55,15 +25,15 @@ Before you compare these with a datasheet:
 4. Push. The workflow builds your app once for each board, and
    [hilshare/action](https://github.com/hilshare/action) runs it on the boards.
 
-Each example here is exactly that, with a real library. Its README lists what it changed from the
-template.
+Each example here is exactly that, and two of them bring a real library. Its README lists what it
+changed from the template.
 
 ## All boards or one board
 
 ```yaml
 - uses: hilshare/action@v1
   with:
-    app: tabs/cryptography-rust.tab
+    app: tabs/sensor-fusion-rust.tab
     board: all
 ```
 
