@@ -75,6 +75,33 @@ HILSHARE_RESULT=PASS
 ␞HILSHARE_KERNEL_APP_EXIT name=cryptography-rust code=0 flash=32768 ram=32768 stack=5632 heap=0 grants=1196 syscalls=1247 timeslices=0
 ```
 
+## The figures
+
+The time of each check on each board, in microseconds, from
+[run 47475259769](https://github.com/hilshare/examples/actions/runs/47475259769) on HILShare kernel
+`0.4.1`, and `0.4.2` on the Nucleo-H753ZI. These are real boards, so a second run gives figures
+that are a little different.
+
+| Example | Check | Nucleo-F411RE | Raspberry Pi Pico 2 | XIAO ESP32-C3 | nRF52840-DK | Nucleo-H753ZI |
+|---|---|---:|---:|---:|---:|---:|
+| `competitive-programming-rust` | `primes_below_100000` | 10977.95 | 5597.32 | 6513.01 | 35286.57 | 1286.63 |
+| `competitive-programming-rust` | `edit_distance` | 2839.96 | 1694.02 | 2145.70 | 8617.28 | 656.82 |
+| `competitive-programming-rust` | `eight_queens` | 1054.93 | 640.92 | 648.11 | 2846.26 | 148.70 |
+| `competitive-programming-cpp` | `primes_below_100000` | 9469.20 | 5309.80 | 6370.61 | 30353.42 | 1221.18 |
+| `competitive-programming-cpp` | `edit_distance` | 2273.66 | 1322.36 | 2161.87 | 8106.37 | 546.03 |
+| `competitive-programming-cpp` | `eight_queens` | 995.22 | 613.36 | 595.31 | 2584.60 | 138.16 |
+| `cryptography-rust` | `sha256_abc` | 33.16 | 405.68 | 608.35 | 92.70 | 13.74 |
+| `cryptography-rust` | `sha256_4096_bytes` | 1925.57 | 1526.64 | 2472.58 | 5709.85 | 330.77 |
+| `cryptography-rust` | `aes128_fips197` | 47.45 | 144.40 | 245.60 | 116.10 | 8.31 |
+| `cryptography-rust` | `aes128_4096_bytes` | 11872.06 | 6586.00 | 6768.57 | 30003.45 | 1420.67 |
+| `cryptography-cpp` | `sha256_abc` | 94.52 | 200.24 | 238.98 | 335.76 | 14.60 |
+| `cryptography-cpp` | `sha256_4096_bytes` | 3791.78 | 2391.19 | 2883.53 | 12978.81 | 496.13 |
+| `cryptography-cpp` | `aes128_fips197` | 19.56 | 208.42 | 202.65 | 44.70 | 6.94 |
+| `cryptography-cpp` | `aes128_4096_bytes` | 4740.75 | 2351.27 | 2437.02 | 11722.76 | 1540.20 |
+| `fourier-transform-rust` | `real_transform_256` | 5189.76 | 4134.02 | 3132.27 | 16563.68 | 945.36 |
+| `fourier-transform-cpp` | `kiss_fftr_alloc` | 9301.49 | 6176.20 | 11774.10 | 31847.65 | 1834.19 |
+| `fourier-transform-cpp` | `real_transform_256` | 3069.72 | 2271.74 | 3753.87 | 11547.65 | 631.39 |
+
 ## Made your own?
 
 Open a pull request, or post it in
