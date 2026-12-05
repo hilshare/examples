@@ -113,5 +113,4 @@ Open a pull request, or post it in
 
 ## Licence
 
-Apache License 2.0. Refer to [LICENSE](LICENSE). HILShare is a trademark of Anmol Kathail. The
-licence gives no right to the name.
+Apache License 2.0. Refer to [LICENSE](LICENSE).
