@@ -7,7 +7,7 @@ This app runs a 256-point real FFT of KISS FFT 131.2.0 on a signal with two tone
 This directory is `board/` of [hilshare/template-cpp](https://github.com/hilshare/template-cpp)
 with three changes:
 
-1. The package name `fourier-transform-cpp`, in `Makefile` and `build-tab.sh`.
+1. The package name `fourier-transform-cpp`, in `Makefile`.
 2. KISS FFT: one `fetch` line in `fetch-dependencies.sh`, and its sources and include path in `Makefile`:
 
    ```make
@@ -22,11 +22,19 @@ board: `ceil(1.1 × us)` of one run on HILShare kernel `0.4.1`.
 
 ## Run
 
+`./build-tab.sh` writes `build/fourier-transform-cpp.tab`. In your own repository, run this step
+after the build, in a job with these permissions:
+
 ```yaml
-- uses: hilshare/action@v1
-  with:
-    app: tabs/fourier-transform-cpp.tab
-    board: all
+permissions:
+  contents: read
+  id-token: write
+
+steps:
+  - uses: hilshare/action@v1
+    with:
+      app: build/fourier-transform-cpp.tab
+      board: all
 ```
 
 To run on one board, name it, for example `board: nucleo-f411re`.

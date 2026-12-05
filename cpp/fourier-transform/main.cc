@@ -20,8 +20,10 @@ constexpr int high_tone_bin = 37;
 constexpr float low_tone_power = 16384.0f;
 constexpr float high_tone_power = 4096.0f;
 constexpr float power_tolerance = 0.02f;
-constexpr Budget kiss_fftr_alloc_budget{10232, 6807, 12939, 35033, 5668};
-constexpr Budget real_transform_256_budget{3377, 2494, 4126, 12703, 2029};
+constexpr Budget kiss_fftr_alloc_budget{
+    .nucleo_f411re = 10232, .raspberry_pi_pico_2 = 6807, .xiao_esp32c3 = 12939, .nrf52840_dk = 35033, .nucleo_h753zi = 5668};
+constexpr Budget real_transform_256_budget{
+    .nucleo_f411re = 3377, .raspberry_pi_pico_2 = 2494, .xiao_esp32c3 = 4126, .nrf52840_dk = 12703, .nucleo_h753zi = 2029};
 
 // The largest bin, the second largest bin, and whether the power of each tone is within
 // power_tolerance of its expected value.

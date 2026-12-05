@@ -5,6 +5,8 @@ an ST Nucleo-F411RE, a Raspberry Pi Pico 2, a Seeed Studio XIAO ESP32-C3, a Nord
 an ST Nucleo-H753ZI. Each app builds one source of its library for each board: Cortex-M4,
 Cortex-M33, Cortex-M7 and RV32IMC. You need no board, no token and no secret.
 
+One push runs six TABs on five boards, so it uses 30 of the 60 runs that an account has each day.
+
 | Example | Rust | C++ |
 |---|---|---|
 | Three problems with fixed inputs | [rust/competitive-programming](rust/competitive-programming) | [cpp/competitive-programming](cpp/competitive-programming) |
@@ -72,6 +74,11 @@ HILSHARE_CHECKS_PASSED=4/4
 HILSHARE_RESULT=PASS
 ␞HILSHARE_KERNEL_APP_EXIT name=cryptography-rust code=0 flash=32768 ram=32768 stack=5632 heap=0 grants=1196 syscalls=1247 timeslices=0
 ```
+
+## Made your own?
+
+Open a pull request, or post it in
+[Show and tell](https://github.com/orgs/hilshare/discussions/categories/show-and-tell).
 
 ## Contribute
 

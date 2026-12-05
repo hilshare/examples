@@ -39,6 +39,15 @@ jobs:
       - name: Toolchain
         working-directory: rust/cryptography
         run: rustup toolchain install
+      # The registry, the git checkout of libtock-rs and the build of each board of each example.
+      - name: Restore the Cargo cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            rust/*/target
+          key: cargo-${{ hashFiles('rust/*/Cargo.lock', 'rust/*/rust-toolchain.toml') }}
       - name: Restore elf2tab
         id: elf2tab
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -107,9 +116,6 @@ jobs:
   board:
     name: board
     needs: [rust, cpp]
-    # A pull request from a fork or from Dependabot gets no OIDC token. The check stays green with
-    # the builds alone, and the apps get their board runs after the merge.
-    if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]') }}
     runs-on: ubuntu-24.04
     # The six steps take about 6 minutes on the boards. The rest of the limit holds a queue.
     timeout-minutes: 120

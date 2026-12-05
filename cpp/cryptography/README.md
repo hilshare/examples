@@ -7,7 +7,7 @@ This app runs SHA-256 and AES-128 of Mbed TLS 3.6.7, with a configuration that e
 This directory is `board/` of [hilshare/template-cpp](https://github.com/hilshare/template-cpp)
 with three changes:
 
-1. The package name `cryptography-cpp`, in `Makefile` and `build-tab.sh`.
+1. The package name `cryptography-cpp`, in `Makefile`.
 2. Mbed TLS: one `fetch` line in `fetch-dependencies.sh`, its sources and include path in `Makefile`, and `cryptography_mbedtls_config.h`:
 
    ```make
@@ -24,11 +24,19 @@ board: `ceil(1.1 × us)` of one run on HILShare kernel `0.4.1`.
 
 ## Run
 
+`./build-tab.sh` writes `build/cryptography-cpp.tab`. In your own repository, run this step
+after the build, in a job with these permissions:
+
 ```yaml
-- uses: hilshare/action@v1
-  with:
-    app: tabs/cryptography-cpp.tab
-    board: all
+permissions:
+  contents: read
+  id-token: write
+
+steps:
+  - uses: hilshare/action@v1
+    with:
+      app: build/cryptography-cpp.tab
+      board: all
 ```
 
 To run on one board, name it, for example `board: nucleo-f411re`.

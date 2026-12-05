@@ -19,9 +19,12 @@ constexpr int edit_distance_expected = 25;
 
 constexpr uint32_t queens = 8;
 constexpr int eight_queens_expected = 92;
-constexpr Budget primes_below_100000_budget{10417, 5850, 7005, 33389, 1969};
-constexpr Budget edit_distance_budget{2502, 1465, 2443, 8918, 1362};
-constexpr Budget eight_queens_budget{1095, 682, 653, 2844, 438};
+constexpr Budget primes_below_100000_budget{
+    .nucleo_f411re = 10417, .raspberry_pi_pico_2 = 5850, .xiao_esp32c3 = 7005, .nrf52840_dk = 33389, .nucleo_h753zi = 1969};
+constexpr Budget edit_distance_budget{
+    .nucleo_f411re = 2502, .raspberry_pi_pico_2 = 1465, .xiao_esp32c3 = 2443, .nrf52840_dk = 8918, .nucleo_h753zi = 1362};
+constexpr Budget eight_queens_budget{
+    .nucleo_f411re = 1095, .raspberry_pi_pico_2 = 682, .xiao_esp32c3 = 653, .nrf52840_dk = 2844, .nucleo_h753zi = 438};
 
 // The primes below limit: a sieve of Eratosthenes over the odd numbers, one bit each.
 uint32_t primes_below(uint32_t limit) {
