@@ -16,6 +16,48 @@ Cortex-M7, and the RISC-V core of the XIAO.
 | **No libraries** | | | |
 | Algorithms | A prime sieve, an A* path across a grid map, and a median filter, written the same way in both languages. Raw CPU speed, and Rust vs C++ head to head. | [plain Rust](rust/algorithms) | [plain C++](cpp/algorithms) |
 
+## The figures
+
+The time of each check on each board, in microseconds, from one run on 2026-12-05. Each one is the
+mean of 5 timed runs after a warm-up.
+
+| Example | Check | Nucleo-F411RE | Raspberry Pi Pico 2 | XIAO ESP32-C3 | nRF52840-DK | Nucleo-H753ZI |
+|---|---|---:|---:|---:|---:|---:|
+| **With libraries** | | | | | | |
+| `sensor-fusion-rust` | `one_update` | 14.3 | 22.3 | 141 | 24.6 | 3.11 |
+| `sensor-fusion-rust` | `turn_120_degrees` | 3,156 | 2,109 | 49,689 | 5,397 | 707 |
+| `sensor-fusion-cpp` | `one_update` | 20.4 | 17.6 | 116 | 35.2 | 4.4 |
+| `sensor-fusion-cpp` | `turn_120_degrees` | 1,966 | 1,153 | 33,463 | 3,235 | 380 |
+| `state-estimation-rust` | `one_step` | 26.5 | 48.5 | 331 | 47.6 | 5.42 |
+| `state-estimation-rust` | `track_200_steps` | 5,530 | 3,627 | 59,489 | 9,981 | 997 |
+| `state-estimation-cpp` | `one_step` | 101 | 85.2 | 457 | 164 | 16.1 |
+| `state-estimation-cpp` | `track_200_steps` | 20,376 | 11,804 | 80,839 | 32,847 | 3,170 |
+| **No libraries** | | | | | | |
+| `algorithms-rust` | `primes_below_100000` | 10,978 | 5,541 | 6,053 | 19,157 | 1,276 |
+| `algorithms-rust` | `a_star_path_64x64` | 11,609 | 6,604 | 6,142 | 19,655 | 1,768 |
+| `algorithms-rust` | `median_filter_1024_samples` | 2,019 | 988 | 940 | 3,044 | 438 |
+| `algorithms-cpp` | `primes_below_100000` | 9,469 | 5,294 | 6,344 | 14,990 | 1,221 |
+| `algorithms-cpp` | `a_star_path_64x64` | 10,259 | 5,728 | 6,321 | 16,296 | 1,743 |
+| `algorithms-cpp` | `median_filter_1024_samples` | 6,691 | 3,396 | 2,244 | 10,111 | 616 |
+
+Before you compare these with a datasheet:
+
+- The four Arm boards do `float` math on their FPU. The XIAO has no FPU, so its float math runs in
+  software, which is why it's way behind on sensor fusion and state estimation.
+- Rust gets the FPU from `thumbv7em-none-eabihf`. C++ gets it from `-mfloat-abi=softfp`, because
+  libtock-c only ships a soft-float newlib: your own code uses the FPU, but `sinf` and friends
+  still run in software.
+- `turn_120_degrees` is 400 filter updates and `track_200_steps` is 200 filter steps. Divide by
+  that for the time of one.
+- The two sensor-fusion libraries run different filters (Madgwick in `ahrs`, x-io's own AHRS in
+  Fusion), so that pair compares libraries. The two Kalman filters do the same math. Algorithms is
+  the same code in both languages, so that's the clean compiler comparison: LLVM vs GCC 13.
+- These are warm-cache figures. Even so, `one_update` on the Pico 2 costs 2 to 3 times more,
+  compared with its share of `turn_120_degrees`, than it does on the F411. The Pico 2 runs code from
+  external flash through a small cache, and a single update pays for misses that a long loop spreads
+  out.
+- These are real boards, so the next run gives figures that are a little different.
+
 ## Try it with your own library
 
 1. Start from [hilshare/template-rust](https://github.com/hilshare/template-rust) or
@@ -57,25 +99,21 @@ You don't need this to run the examples, but it's handy for fast build checks.
 
 ## What a run prints
 
-This is `cryptography-rust` on a Nucleo-F411RE. The kernel prints the lines that start with `␞`
+This is `sensor-fusion-rust` on a Nucleo-F411RE. The kernel prints the lines that start with `␞`
 (the byte `0x1E`), and the app prints the rest:
 
 ```
 ␞HILSHARE_KERNEL_BOOT version=0.5.0 clock_hz=100000000
-␞HILSHARE_KERNEL_APP_START name=cryptography-rust
+␞HILSHARE_KERNEL_APP_START name=sensor-fusion-rust
 HILSHARE_START_EXECUTION
 HILSHARE_FIRMWARE=0.1.0
-running sha256_abc
-HILSHARE_CHECK name=sha256_abc status=PASS answer=ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad cycles=3260 us=32.60 overhead_us=15.95 samples=5 budget_us=36 stack_bytes=9184
-running sha256_4096_bytes
-HILSHARE_CHECK name=sha256_4096_bytes status=PASS answer=d41d438c379110c7f7b2c561b1f04f26c1b4549110791f8e022f48974280c13e cycles=191356 us=1913.56 overhead_us=15.95 samples=5 budget_us=2105 stack_bytes=9352
-running aes128_fips197
-HILSHARE_CHECK name=aes128_fips197 status=PASS answer=69c4e0d86a7b0430d8cdb78070b4c55a cycles=4723 us=47.23 overhead_us=15.95 samples=5 budget_us=52 stack_bytes=9184
-running aes128_4096_bytes
-HILSHARE_CHECK name=aes128_4096_bytes status=PASS answer=081a4afd5627e20cf06b36812c6829e9 cycles=1189444 us=11894.44 overhead_us=15.95 samples=5 budget_us=13084 stack_bytes=9184
-HILSHARE_CHECKS_PASSED=4/4
+running one_update
+HILSHARE_CHECK name=one_update status=PASS answer=0.35729396 cycles=1433 us=14.33 overhead_us=15.96 samples=5 budget_us=16 stack_bytes=7512
+running turn_120_degrees
+HILSHARE_CHECK name=turn_120_degrees status=PASS answer=120.28586 cycles=315605 us=3156.05 overhead_us=15.96 samples=5 budget_us=3472 stack_bytes=7544
+HILSHARE_CHECKS_PASSED=2/2
 HILSHARE_RESULT=PASS
-␞HILSHARE_KERNEL_APP_EXIT name=cryptography-rust code=0 flash=65536 ram=32768 stack=9440 heap=0 grants=1196 syscalls=573 timeslices=0
+␞HILSHARE_KERNEL_APP_EXIT name=sensor-fusion-rust code=0 flash=65536 ram=32768 stack=7232 heap=0 grants=1196 syscalls=321 timeslices=0
 ```
 
 Each app is a [Tock](https://github.com/tock/tock) app. Tock keeps each app in its own memory, so a
