@@ -14,7 +14,8 @@ with two changes:
 1. The package name `algorithms-rust`, in `Cargo.toml`.
 2. The checks in `src/main.rs`.
 
-Everything else comes from the template.
+Everything else comes from the template. Each check has a budget for each board: 1.1 × the highest
+of three runs, rounded up.
 
 ## Run it
 

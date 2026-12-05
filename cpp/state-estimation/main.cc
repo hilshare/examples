@@ -25,9 +25,13 @@ constexpr uint32_t noise_seed = 0x6D2B79F5;
 // The x estimate after the first reading.
 constexpr float one_step_position_x = -0.1361035f;
 constexpr float one_step_tolerance = 0.001f;
+constexpr Budget one_step_budget{
+    .nucleo_f411re = 111, .raspberry_pi_pico_2 = 96, .xiao_esp32c3 = 497, .nrf52840_dk = 181, .nucleo_h753zi = 18};
 // The distance from the estimate to the true position (20, 10) after 200 steps.
 constexpr float track_error = 0.0f;
 constexpr float track_tolerance = 0.25f;
+constexpr Budget track_200_steps_budget{
+    .nucleo_f411re = 22414, .raspberry_pi_pico_2 = 12987, .xiao_esp32c3 = 88919, .nrf52840_dk = 36132, .nucleo_h753zi = 3488};
 
 constexpr float t = time_step_seconds;
 // x = F x: constant velocity.
@@ -108,7 +112,7 @@ int main() {
                          [](ekf_t& filter) {
                            keep(readings);
                            return step(filter, readings[0]) ? filter.x[0] : NAN;
-                         });
+                         }, {.budget = one_step_budget});
   check_close_with_setup(run, "track_200_steps", track_error, track_tolerance, initial_estimate,
                          [](ekf_t& filter) {
                            keep(readings);
@@ -120,7 +124,7 @@ int main() {
                            float error_x = filter.x[0] - velocity_x * step_count * time_step_seconds;
                            float error_y = filter.x[1] - velocity_y * step_count * time_step_seconds;
                            return sqrtf(error_x * error_x + error_y * error_y);
-                         });
+                         }, {.budget = track_200_steps_budget});
   finish_run(run);
   return 0;
 }

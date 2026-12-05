@@ -8,6 +8,7 @@ mod allocator;
 
 use ahrs::{Ahrs, Madgwick};
 use core::hint::black_box;
+use hilshare_run::Budget;
 use libtock::console::Console;
 use libtock::runtime::set_main;
 use nalgebra::Vector3;
@@ -31,8 +32,22 @@ const FIRST_FIELD_X: f32 = 0.499_993_15;
 const FIRST_FIELD_Y: f32 = -0.002_617_982;
 const ONE_UPDATE_HEADING: f32 = 0.3;
 const ONE_UPDATE_TOLERANCE: f32 = 0.1;
+const ONE_UPDATE_BUDGET: Budget = Budget {
+    nucleo_f411re: 16,
+    raspberry_pi_pico_2: 32,
+    xiao_esp32c3: 159,
+    nrf52840_dk: 28,
+    nucleo_h753zi: 4,
+};
 const TURN_HEADING: f32 = 120.0;
 const TURN_TOLERANCE: f32 = 1.0;
+const TURN_120_DEGREES_BUDGET: Budget = Budget {
+    nucleo_f411re: 3472,
+    raspberry_pi_pico_2: 2325,
+    xiao_esp32c3: 54625,
+    nrf52840_dk: 5942,
+    nucleo_h753zi: 776,
+};
 
 /// The magnetometer x and y after each sample: `(0.5 cos ψ, −0.5 sin ψ)` with `ψ = 0.3°·(k+1)`,
 /// by `v[k] = 2 cos(0.3°) v[k−1] − v[k−2]`. z stays `FIELD_UP`.
@@ -72,11 +87,13 @@ fn main() {
     };
     let samples = magnetometer_samples();
     run.check("one_update")
+        .budget(ONE_UPDATE_BUDGET)
         .setup(|| Madgwick::new(SAMPLE_PERIOD_SECONDS, FILTER_GAIN))
         .expect_close(ONE_UPDATE_HEADING, ONE_UPDATE_TOLERANCE, |filter| {
             heading_after(filter, black_box(&samples[..1]))
         });
     run.check("turn_120_degrees")
+        .budget(TURN_120_DEGREES_BUDGET)
         .setup(|| Madgwick::new(SAMPLE_PERIOD_SECONDS, FILTER_GAIN))
         .expect_close(TURN_HEADING, TURN_TOLERANCE, |filter| {
             heading_after(filter, black_box(&samples))

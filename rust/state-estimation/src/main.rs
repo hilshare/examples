@@ -10,6 +10,7 @@ use adskalman::{
     KalmanFilterNoControl, ObservationModel, StateAndCovariance, TransitionModelLinearNoControl,
 };
 use core::hint::black_box;
+use hilshare_run::Budget;
 use libtock::console::Console;
 use libtock::runtime::set_main;
 use nalgebra::{Matrix2, Matrix2x4, Matrix4, Matrix4x2, Vector2, Vector4, U2, U4};
@@ -31,9 +32,23 @@ const NOISE_SEED: u32 = 0x6D2B_79F5;
 /// The x estimate after the first reading, from a host run of this filter.
 const ONE_STEP_POSITION_X: f32 = -0.136_103_5;
 const ONE_STEP_TOLERANCE: f32 = 0.001;
+const ONE_STEP_BUDGET: Budget = Budget {
+    nucleo_f411re: 30,
+    raspberry_pi_pico_2: 55,
+    xiao_esp32c3: 341,
+    nrf52840_dk: 53,
+    nucleo_h753zi: 7,
+};
 /// The distance from the estimate to the true position (20, 10) after 200 steps.
 const TRACK_ERROR: f32 = 0.0;
 const TRACK_TOLERANCE: f32 = 0.25;
+const TRACK_200_STEPS_BUDGET: Budget = Budget {
+    nucleo_f411re: 6083,
+    raspberry_pi_pico_2: 5527,
+    xiao_esp32c3: 65437,
+    nrf52840_dk: 10990,
+    nucleo_h753zi: 1117,
+};
 
 /// `x = F x` with `F` of constant velocity, and `Q` of white-noise acceleration.
 struct ConstantVelocityModel {
@@ -139,15 +154,19 @@ fn main() {
         VELOCITY_Y * STEP_COUNT as f32 * TIME_STEP_SECONDS,
     );
 
-    run.check("one_step").setup(initial_estimate).expect_close(
-        ONE_STEP_POSITION_X,
-        ONE_STEP_TOLERANCE,
-        |estimate| match filter.step(estimate, black_box(&readings[0])) {
-            Ok(next) => next.state()[0],
-            Err(_) => f32::NAN,
-        },
-    );
+    run.check("one_step")
+        .budget(ONE_STEP_BUDGET)
+        .setup(initial_estimate)
+        .expect_close(
+            ONE_STEP_POSITION_X,
+            ONE_STEP_TOLERANCE,
+            |estimate| match filter.step(estimate, black_box(&readings[0])) {
+                Ok(next) => next.state()[0],
+                Err(_) => f32::NAN,
+            },
+        );
     run.check("track_200_steps")
+        .budget(TRACK_200_STEPS_BUDGET)
         .setup(initial_estimate)
         .expect_close(TRACK_ERROR, TRACK_TOLERANCE, |estimate| {
             for reading in black_box(&readings) {

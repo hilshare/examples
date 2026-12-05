@@ -20,8 +20,12 @@ constexpr float first_field_x = 0.499993146f;
 constexpr float first_field_y = -0.00261798192f;
 constexpr float one_update_heading = 0.3f;
 constexpr float one_update_tolerance = 0.1f;
+constexpr Budget one_update_budget{
+    .nucleo_f411re = 23, .raspberry_pi_pico_2 = 20, .xiao_esp32c3 = 128, .nrf52840_dk = 39, .nucleo_h753zi = 5};
 constexpr float turn_heading = 120.0f;
 constexpr float turn_tolerance = 1.0f;
+constexpr Budget turn_120_degrees_budget{
+    .nucleo_f411re = 2163, .raspberry_pi_pico_2 = 1269, .xiao_esp32c3 = 36807, .nrf52840_dk = 3559, .nucleo_h753zi = 419};
 
 // The magnetometer x and y after each sample: (0.5 cos ψ, −0.5 sin ψ) with ψ = 0.3°·(k+1), by
 // v[k] = 2 cos(0.3°) v[k−1] − v[k−2]. z stays field_up.
@@ -72,12 +76,12 @@ int main() {
                          [](FusionAhrs& ahrs) {
                            keep(magnetometer);
                            return heading_after(ahrs, 1);
-                         });
+                         }, {.budget = one_update_budget});
   check_close_with_setup(run, "turn_120_degrees", turn_heading, turn_tolerance, fresh_filter,
                          [](FusionAhrs& ahrs) {
                            keep(magnetometer);
                            return heading_after(ahrs, update_count);
-                         });
+                         }, {.budget = turn_120_degrees_budget});
   finish_run(run);
   return 0;
 }

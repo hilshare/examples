@@ -8,6 +8,7 @@ mod allocator;
 
 use core::hint::black_box;
 
+use hilshare_run::Budget;
 use libtock::console::Console;
 use libtock::runtime::set_main;
 
@@ -20,6 +21,13 @@ const PRIMES_EXPECTED: u32 = 9592;
 /// Index `i` is the odd number `2i + 1`.
 const ODD_COUNT: usize = (PRIMES_LIMIT / 2) as usize;
 const SIEVE_WORDS: usize = ODD_COUNT.div_ceil(32);
+const PRIMES_BELOW_100000_BUDGET: Budget = Budget {
+    nucleo_f411re: 12076,
+    raspberry_pi_pico_2: 6110,
+    xiao_esp32c3: 7149,
+    nrf52840_dk: 21073,
+    nucleo_h753zi: 1404,
+};
 
 /// The map: cell `(x, y)` is index `64y + x`. The start is `(0, 0)` and the goal `(63, 63)`.
 const GRID_SIDE: usize = 64;
@@ -31,6 +39,13 @@ const A_STAR_PATH_EXPECTED: u32 = 548;
 const UNVISITED: u16 = u16::MAX;
 const NOT_IN_HEAP: u16 = u16::MAX;
 const CLOSED: u16 = u16::MAX - 1;
+const A_STAR_PATH_64X64_BUDGET: Budget = Budget {
+    nucleo_f411re: 13014,
+    raspberry_pi_pico_2: 7231,
+    xiao_esp32c3: 6877,
+    nrf52840_dk: 21755,
+    nucleo_h753zi: 1955,
+};
 
 /// 12-bit samples around 2000, with a spike to 4095 every 64 samples.
 const FILTER_SAMPLE_COUNT: usize = 1024;
@@ -40,6 +55,13 @@ const SPIKE_INTERVAL: usize = 64;
 const SPIKE_VALUE: u16 = 4095;
 const SAMPLE_BASE: u16 = 2000;
 const MEDIAN_FILTER_EXPECTED: u32 = 2_162_767;
+const MEDIAN_FILTER_1024_SAMPLES_BUDGET: Budget = Budget {
+    nucleo_f411re: 2222,
+    raspberry_pi_pico_2: 1092,
+    xiao_esp32c3: 1024,
+    nrf52840_dk: 3350,
+    nucleo_h753zi: 485,
+};
 
 // The inputs and the A* arrays are statics: with the 6 KB sieve frame, they do not fit the 16 KB
 // stack.
@@ -67,12 +89,15 @@ fn main() {
     fill_sensor_samples(samples);
     let (blocked, samples) = (&*blocked, &*samples);
     run.check("primes_below_100000")
+        .budget(PRIMES_BELOW_100000_BUDGET)
         .expect(PRIMES_EXPECTED, || primes_below(black_box(PRIMES_LIMIT)));
     run.check("a_star_path_64x64")
+        .budget(A_STAR_PATH_64X64_BUDGET)
         .expect(A_STAR_PATH_EXPECTED, || {
             a_star_path(black_box(blocked), workspace)
         });
     run.check("median_filter_1024_samples")
+        .budget(MEDIAN_FILTER_1024_SAMPLES_BUDGET)
         .expect(MEDIAN_FILTER_EXPECTED, || {
             median_filter_sum(black_box(samples))
         });

@@ -22,7 +22,8 @@ with three changes:
 
 3. The checks in `src/main.rs`.
 
-Everything else comes from the template.
+Everything else comes from the template. Each check has a budget for each board: 1.1 × the highest
+of three runs, rounded up.
 
 ## Run it
 
