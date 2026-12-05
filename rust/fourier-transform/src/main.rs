@@ -34,7 +34,7 @@ const REAL_TRANSFORM_256_BUDGET: Budget = Budget {
     raspberry_pi_pico_2: 4577,
     xiao_esp32c3: 3423,
     nrf52840_dk: 18221,
-    nucleo_h753zi: 2941,
+    nucleo_h753zi: 1040,
 };
 
 /// The largest bin, the second largest bin, and whether the power of each tone is within

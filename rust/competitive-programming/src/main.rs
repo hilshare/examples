@@ -34,21 +34,21 @@ const PRIMES_BELOW_100000_BUDGET: Budget = Budget {
     raspberry_pi_pico_2: 6153,
     xiao_esp32c3: 7168,
     nrf52840_dk: 38816,
-    nucleo_h753zi: 3845,
+    nucleo_h753zi: 1416,
 };
 const EDIT_DISTANCE_BUDGET: Budget = Budget {
     nucleo_f411re: 3124,
     raspberry_pi_pico_2: 1864,
     xiao_esp32c3: 2360,
     nrf52840_dk: 9479,
-    nucleo_h753zi: 1139,
+    nucleo_h753zi: 723,
 };
 const EIGHT_QUEENS_BUDGET: Budget = Budget {
     nucleo_f411re: 1161,
     raspberry_pi_pico_2: 704,
     xiao_esp32c3: 713,
     nrf52840_dk: 3131,
-    nucleo_h753zi: 534,
+    nucleo_h753zi: 164,
 };
 
 fn main() {

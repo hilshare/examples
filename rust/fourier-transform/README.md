@@ -17,7 +17,7 @@ with three changes:
 3. The checks in `src/main.rs`.
 
 The other files are the files of the template. Each check in `src/main.rs` has a budget for each
-board: `ceil(1.1 × us)` of one run on HILShare kernel `0.4.1`.
+board: `ceil(1.1 × us)` of one run on HILShare kernel `0.4.1`, and `0.4.2` on the Nucleo-H753ZI.
 
 ## Run
 

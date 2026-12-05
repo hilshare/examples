@@ -44,13 +44,13 @@ constexpr Bytes<32> sha256_buffer{{0xd4, 0x1d, 0x43, 0x8c, 0x37, 0x91, 0x10, 0xc
 constexpr Bytes<16> aes128_buffer_last_block{{0x08, 0x1a, 0x4a, 0xfd, 0x56, 0x27, 0xe2, 0x0c,
                                               0xf0, 0x6b, 0x36, 0x81, 0x2c, 0x68, 0x29, 0xe9}};
 constexpr Budget sha256_abc_budget{
-    .nucleo_f411re = 105, .raspberry_pi_pico_2 = 218, .xiao_esp32c3 = 260, .nrf52840_dk = 370, .nucleo_h753zi = 23};
+    .nucleo_f411re = 105, .raspberry_pi_pico_2 = 218, .xiao_esp32c3 = 260, .nrf52840_dk = 370, .nucleo_h753zi = 17};
 constexpr Budget sha256_4096_bytes_budget{
-    .nucleo_f411re = 4171, .raspberry_pi_pico_2 = 2592, .xiao_esp32c3 = 3158, .nrf52840_dk = 14277, .nucleo_h753zi = 980};
+    .nucleo_f411re = 4171, .raspberry_pi_pico_2 = 2592, .xiao_esp32c3 = 3158, .nrf52840_dk = 14277, .nucleo_h753zi = 546};
 constexpr Budget aes128_fips197_budget{
-    .nucleo_f411re = 22, .raspberry_pi_pico_2 = 230, .xiao_esp32c3 = 226, .nrf52840_dk = 50, .nucleo_h753zi = 9};
+    .nucleo_f411re = 22, .raspberry_pi_pico_2 = 230, .xiao_esp32c3 = 226, .nrf52840_dk = 50, .nucleo_h753zi = 8};
 constexpr Budget aes128_4096_bytes_budget{
-    .nucleo_f411re = 5215, .raspberry_pi_pico_2 = 2582, .xiao_esp32c3 = 2663, .nrf52840_dk = 12896, .nucleo_h753zi = 2142};
+    .nucleo_f411re = 5215, .raspberry_pi_pico_2 = 2582, .xiao_esp32c3 = 2663, .nrf52840_dk = 12896, .nucleo_h753zi = 1695};
 
 // buffer[index] = (index × 31 + 7) mod 256.
 uint8_t buffer[buffer_length];
