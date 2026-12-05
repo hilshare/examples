@@ -41,6 +41,10 @@ const SPIKE_VALUE: u16 = 4095;
 const SAMPLE_BASE: u16 = 2000;
 const MEDIAN_FILTER_EXPECTED: u32 = 2_162_767;
 
+// The inputs and the A* arrays are statics: with the 6 KB sieve frame, they do not fit the 16 KB
+// stack.
+static mut OCCUPANCY_GRID: [bool; CELL_COUNT] = [false; CELL_COUNT];
+static mut SENSOR_SAMPLES: [u16; FILTER_SAMPLE_COUNT] = [0; FILTER_SAMPLE_COUNT];
 static mut A_STAR_WORKSPACE: AStarWorkspace = AStarWorkspace {
     cost_from_start: [0; CELL_COUNT],
     heap: [0; CELL_COUNT],
@@ -51,19 +55,26 @@ fn main() {
     let Some(mut run) = hilshare_run::start!(Console::writer()) else {
         return;
     };
-    let blocked = occupancy_grid();
-    // SAFETY: `main` makes the one reference to the static, and a Tock process has one thread.
-    let workspace = unsafe { &mut *core::ptr::addr_of_mut!(A_STAR_WORKSPACE) };
-    let samples = sensor_samples();
+    // SAFETY: `main` makes the one reference to each static, and a Tock process has one thread.
+    let (blocked, workspace, samples) = unsafe {
+        (
+            &mut *core::ptr::addr_of_mut!(OCCUPANCY_GRID),
+            &mut *core::ptr::addr_of_mut!(A_STAR_WORKSPACE),
+            &mut *core::ptr::addr_of_mut!(SENSOR_SAMPLES),
+        )
+    };
+    fill_occupancy_grid(blocked);
+    fill_sensor_samples(samples);
+    let (blocked, samples) = (&*blocked, &*samples);
     run.check("primes_below_100000")
         .expect(PRIMES_EXPECTED, || primes_below(black_box(PRIMES_LIMIT)));
     run.check("a_star_path_64x64")
         .expect(A_STAR_PATH_EXPECTED, || {
-            a_star_path(black_box(&blocked), workspace)
+            a_star_path(black_box(blocked), workspace)
         });
     run.check("median_filter_1024_samples")
         .expect(MEDIAN_FILTER_EXPECTED, || {
-            median_filter_sum(black_box(&samples))
+            median_filter_sum(black_box(samples))
         });
     run.finish();
 }
@@ -98,9 +109,8 @@ fn xorshift32(state: &mut u32) -> u32 {
     *state
 }
 
-fn occupancy_grid() -> [bool; CELL_COUNT] {
+fn fill_occupancy_grid(blocked: &mut [bool; CELL_COUNT]) {
     let mut state = GRID_SEED;
-    let mut blocked = [false; CELL_COUNT];
     for (index, cell) in blocked.iter_mut().enumerate() {
         let (x, y) = (index % GRID_SIDE, index / GRID_SIDE);
         let obstacle = xorshift32(&mut state) >> 24 < OBSTACLE_THRESHOLD;
@@ -111,7 +121,6 @@ fn occupancy_grid() -> [bool; CELL_COUNT] {
             obstacle && x != 0 && x != GRID_SIDE - 1
         };
     }
-    blocked
 }
 
 /// The work arrays of A*, 24 KB: too large for the 16 KB stack, so they are a static.
@@ -215,9 +224,8 @@ fn a_star_path(blocked: &[bool; CELL_COUNT], workspace: &mut AStarWorkspace) -> 
     0
 }
 
-fn sensor_samples() -> [u16; FILTER_SAMPLE_COUNT] {
+fn fill_sensor_samples(samples: &mut [u16; FILTER_SAMPLE_COUNT]) {
     let mut state = FILTER_SEED;
-    let mut samples = [0u16; FILTER_SAMPLE_COUNT];
     for (index, sample) in samples.iter_mut().enumerate() {
         let noise = (xorshift32(&mut state) >> 24) as u16;
         *sample = if index % SPIKE_INTERVAL == 0 {
@@ -226,7 +234,6 @@ fn sensor_samples() -> [u16; FILTER_SAMPLE_COUNT] {
             SAMPLE_BASE + noise
         };
     }
-    samples
 }
 
 fn median_filter_sum(samples: &[u16; FILTER_SAMPLE_COUNT]) -> u32 {
