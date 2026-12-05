@@ -4,7 +4,7 @@
 #include <mbedtls/sha256.h>
 #include <string.h>
 
-#include "run.h"
+#include "hilshare/run.h"
 
 namespace {
 
@@ -19,7 +19,7 @@ bool operator==(const Bytes<length>& left, const Bytes<length>& right) {
   return memcmp(left.value, right.value, length) == 0;
 }
 
-// The answer text of a Bytes answer. report() of run.h finds it by argument-dependent lookup.
+// The answer text of a Bytes answer. report() of hilshare/run.h finds it by argument-dependent lookup.
 template <size_t length>
 void format_answer(char (&printed)[answer_size], Bytes<length> answer) {
   static_assert(2 * length < answer_size, "two characters for each byte, and the terminator");
@@ -44,17 +44,22 @@ constexpr Bytes<32> sha256_buffer{{0xd4, 0x1d, 0x43, 0x8c, 0x37, 0x91, 0x10, 0xc
 constexpr Bytes<16> aes128_buffer_last_block{{0x08, 0x1a, 0x4a, 0xfd, 0x56, 0x27, 0xe2, 0x0c,
                                               0xf0, 0x6b, 0x36, 0x81, 0x2c, 0x68, 0x29, 0xe9}};
 constexpr Budget sha256_abc_budget{
-    .nucleo_f411re = 105, .raspberry_pi_pico_2 = 218, .xiao_esp32c3 = 260, .nrf52840_dk = 370, .nucleo_h753zi = 17};
+    .nucleo_f411re = 105, .raspberry_pi_pico_2 = 89, .xiao_esp32c3 = 66, .nrf52840_dk = 164, .nucleo_h753zi = 13};
 constexpr Budget sha256_4096_bytes_budget{
-    .nucleo_f411re = 4171, .raspberry_pi_pico_2 = 2592, .xiao_esp32c3 = 3158, .nrf52840_dk = 14277, .nucleo_h753zi = 546};
+    .nucleo_f411re = 4172, .raspberry_pi_pico_2 = 2508, .xiao_esp32c3 = 2991, .nrf52840_dk = 6480, .nucleo_h753zi = 460};
 constexpr Budget aes128_fips197_budget{
-    .nucleo_f411re = 22, .raspberry_pi_pico_2 = 230, .xiao_esp32c3 = 226, .nrf52840_dk = 50, .nucleo_h753zi = 8};
+    .nucleo_f411re = 22, .raspberry_pi_pico_2 = 25, .xiao_esp32c3 = 8, .nrf52840_dk = 34, .nucleo_h753zi = 3};
 constexpr Budget aes128_4096_bytes_budget{
-    .nucleo_f411re = 5215, .raspberry_pi_pico_2 = 2582, .xiao_esp32c3 = 2663, .nrf52840_dk = 12896, .nucleo_h753zi = 1695};
+    .nucleo_f411re = 5215, .raspberry_pi_pico_2 = 2143, .xiao_esp32c3 = 2421, .nrf52840_dk = 8301, .nucleo_h753zi = 468};
 
 // buffer[index] = (index × 31 + 7) mod 256.
 uint8_t buffer[buffer_length];
 mbedtls_aes_context cipher;
+
+// A copy of buffer, which the AES check encrypts in place.
+struct Buffer {
+  uint8_t value[buffer_length];
+};
 
 }  // namespace
 
@@ -69,35 +74,43 @@ int main() {
   mbedtls_aes_init(&cipher);
   mbedtls_aes_setkey_enc(&cipher, key, 128);
 
-  check_within_budget(run, "sha256_abc", sha256_abc, sha256_abc_budget, [] {
+  check(run, "sha256_abc", sha256_abc, [] {
     const unsigned char* input = reinterpret_cast<const unsigned char*>("abc");
     keep(input);
     Bytes<32> digest{};
     mbedtls_sha256(input, 3, digest.value, 0);
     return digest;
-  });
-  check_within_budget(run, "sha256_4096_bytes", sha256_buffer, sha256_4096_bytes_budget, [] {
+  }, {.budget = sha256_abc_budget});
+  check(run, "sha256_4096_bytes", sha256_buffer, [] {
     keep(buffer);
     Bytes<32> digest{};
     mbedtls_sha256(buffer, buffer_length, digest.value, 0);
     return digest;
-  });
-  check_within_budget(run, "aes128_fips197", fips197_ciphertext, aes128_fips197_budget, [] {
+  }, {.budget = sha256_4096_bytes_budget});
+  check(run, "aes128_fips197", fips197_ciphertext, [] {
     Bytes<16> block{};
     memcpy(block.value, fips197_plaintext, 16);
     keep(block);
     mbedtls_aes_crypt_ecb(&cipher, MBEDTLS_AES_ENCRYPT, block.value, block.value);
     return block;
-  });
-  check_within_budget(run, "aes128_4096_bytes", aes128_buffer_last_block, aes128_4096_bytes_budget, [] {
-    keep(buffer);
-    for (uint32_t offset = 0; offset < buffer_length; offset += 16) {
-      mbedtls_aes_crypt_ecb(&cipher, MBEDTLS_AES_ENCRYPT, buffer + offset, buffer + offset);
-    }
-    Bytes<16> last_block{};
-    memcpy(last_block.value, buffer + buffer_length - 16, 16);
-    return last_block;
-  });
+  }, {.budget = aes128_fips197_budget});
+  check_with_setup(
+      run, "aes128_4096_bytes", aes128_buffer_last_block,
+      [] {
+        Buffer copy;
+        memcpy(copy.value, buffer, buffer_length);
+        return copy;
+      },
+      [](Buffer& copy) {
+        keep(copy);
+        for (uint32_t offset = 0; offset < buffer_length; offset += 16) {
+          mbedtls_aes_crypt_ecb(&cipher, MBEDTLS_AES_ENCRYPT, copy.value + offset, copy.value + offset);
+        }
+        Bytes<16> last_block{};
+        memcpy(last_block.value, copy.value + buffer_length - 16, 16);
+        return last_block;
+      },
+      {.budget = aes128_4096_bytes_budget});
   mbedtls_aes_free(&cipher);
   finish_run(run);
   return 0;

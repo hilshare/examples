@@ -5,18 +5,19 @@
 #![no_std]
 
 mod allocator;
-mod run;
 
 use core::hint::black_box;
 
 use aes::cipher::{BlockCipherEncrypt, KeyInit};
 use aes::Aes128;
+use hilshare_run::{Budget, HexadecimalBytes};
 use libtock::console::Console;
 use libtock::runtime::set_main;
-use run::{Budget, HexadecimalBytes, Run};
 use sha2::{Digest, Sha256};
 
 set_main! {main}
+// Keep this equal to `--stack` in build-tab.sh.
+hilshare_run::stack_size! {0x4000}
 
 const BUFFER_LENGTH: usize = 4096;
 const BLOCK_COUNT: usize = BUFFER_LENGTH / 16;
@@ -41,36 +42,36 @@ const AES128_BUFFER_LAST_BLOCK: [u8; 16] = [
     0x08, 0x1a, 0x4a, 0xfd, 0x56, 0x27, 0xe2, 0x0c, 0xf0, 0x6b, 0x36, 0x81, 0x2c, 0x68, 0x29, 0xe9,
 ];
 const SHA256_ABC_BUDGET: Budget = Budget {
-    nucleo_f411re: 37,
-    raspberry_pi_pico_2: 448,
-    xiao_esp32c3: 671,
-    nrf52840_dk: 103,
-    nucleo_h753zi: 16,
+    nucleo_f411re: 36,
+    raspberry_pi_pico_2: 78,
+    xiao_esp32c3: 432,
+    nrf52840_dk: 69,
+    nucleo_h753zi: 7,
 };
 const SHA256_4096_BYTES_BUDGET: Budget = Budget {
-    nucleo_f411re: 2119,
-    raspberry_pi_pico_2: 1679,
-    xiao_esp32c3: 2674,
-    nrf52840_dk: 6281,
-    nucleo_h753zi: 364,
+    nucleo_f411re: 2105,
+    raspberry_pi_pico_2: 1352,
+    xiao_esp32c3: 2504,
+    nrf52840_dk: 4095,
+    nucleo_h753zi: 278,
 };
 const AES128_FIPS197_BUDGET: Budget = Budget {
-    nucleo_f411re: 53,
-    raspberry_pi_pico_2: 158,
-    xiao_esp32c3: 275,
-    nrf52840_dk: 128,
-    nucleo_h753zi: 10,
+    nucleo_f411re: 52,
+    raspberry_pi_pico_2: 30,
+    xiao_esp32c3: 38,
+    nrf52840_dk: 85,
+    nucleo_h753zi: 7,
 };
 const AES128_4096_BYTES_BUDGET: Budget = Budget {
-    nucleo_f411re: 13054,
-    raspberry_pi_pico_2: 7239,
-    xiao_esp32c3: 7456,
-    nrf52840_dk: 33000,
-    nucleo_h753zi: 1563,
+    nucleo_f411re: 13084,
+    raspberry_pi_pico_2: 7141,
+    xiao_esp32c3: 7217,
+    nrf52840_dk: 20736,
+    nucleo_h753zi: 1554,
 };
 
 fn main() {
-    let Some(mut run) = Run::start(Console::writer()) else {
+    let Some(mut run) = hilshare_run::start!(Console::writer()) else {
         return;
     };
     // buffer[index] = (index × 31 + 7) mod 256, in AES blocks.
@@ -80,44 +81,34 @@ fn main() {
     }
     let cipher = Aes128::new((&KEY).into());
 
-    run.check_within_budget(
-        "sha256_abc",
-        HexadecimalBytes(SHA256_ABC),
-        SHA256_ABC_BUDGET,
-        || {
+    run.check("sha256_abc")
+        .budget(SHA256_ABC_BUDGET)
+        .expect(HexadecimalBytes(SHA256_ABC), || {
             let digest: [u8; 32] = Sha256::digest(black_box(b"abc")).into();
             HexadecimalBytes(digest)
-        },
-    );
-    run.check_within_budget(
-        "sha256_4096_bytes",
-        HexadecimalBytes(SHA256_BUFFER),
-        SHA256_4096_BYTES_BUDGET,
-        || {
+        });
+    run.check("sha256_4096_bytes")
+        .budget(SHA256_4096_BYTES_BUDGET)
+        .expect(HexadecimalBytes(SHA256_BUFFER), || {
             let digest: [u8; 32] = Sha256::digest(black_box(buffer.as_flattened())).into();
             HexadecimalBytes(digest)
-        },
-    );
-    run.check_within_budget(
-        "aes128_fips197",
-        HexadecimalBytes(FIPS197_CIPHERTEXT),
-        AES128_FIPS197_BUDGET,
-        || {
+        });
+    run.check("aes128_fips197")
+        .budget(AES128_FIPS197_BUDGET)
+        .expect(HexadecimalBytes(FIPS197_CIPHERTEXT), || {
             let mut block = black_box(FIPS197_PLAINTEXT);
             cipher.encrypt_block((&mut block).into());
             HexadecimalBytes(block)
-        },
-    );
-    run.check_within_budget(
-        "aes128_4096_bytes",
-        HexadecimalBytes(AES128_BUFFER_LAST_BLOCK),
-        AES128_4096_BYTES_BUDGET,
-        || {
-            for block in black_box(&mut buffer).iter_mut() {
+        });
+    run.check("aes128_4096_bytes")
+        .budget(AES128_4096_BYTES_BUDGET)
+        .setup(|| buffer)
+        .expect(HexadecimalBytes(AES128_BUFFER_LAST_BLOCK), |buffer| {
+            let buffer = black_box(buffer);
+            for block in buffer.iter_mut() {
                 cipher.encrypt_block(block.into());
             }
             HexadecimalBytes(buffer[BLOCK_COUNT - 1])
-        },
-    );
+        });
     run.finish();
 }

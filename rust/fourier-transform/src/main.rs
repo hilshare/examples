@@ -5,16 +5,17 @@
 #![no_std]
 
 mod allocator;
-mod run;
 
 use core::fmt::{Display, Formatter};
 use core::hint::black_box;
 
+use hilshare_run::Budget;
 use libtock::console::Console;
 use libtock::runtime::set_main;
-use run::{Budget, Run};
 
 set_main! {main}
+// Keep this equal to `--stack` in build-tab.sh.
+hilshare_run::stack_size! {0x4000}
 
 const SAMPLE_COUNT: usize = 256;
 /// `sin(2π·10/256)`, `2 cos(2π·10/256)`: amplitude 1 at bin 10.
@@ -30,11 +31,11 @@ const LOW_TONE_POWER: f32 = 16384.0;
 const HIGH_TONE_POWER: f32 = 4096.0;
 const POWER_TOLERANCE: f32 = 0.02;
 const REAL_TRANSFORM_256_BUDGET: Budget = Budget {
-    nucleo_f411re: 5695,
-    raspberry_pi_pico_2: 4577,
-    xiao_esp32c3: 3423,
-    nrf52840_dk: 18221,
-    nucleo_h753zi: 1040,
+    nucleo_f411re: 5663,
+    raspberry_pi_pico_2: 3929,
+    xiao_esp32c3: 3208,
+    nrf52840_dk: 9352,
+    nucleo_h753zi: 1034,
 };
 
 /// The largest bin, the second largest bin, and whether the power of each tone is within
@@ -63,16 +64,14 @@ const EXPECTED_PEAKS: Peaks = Peaks {
 };
 
 fn main() {
-    let Some(mut run) = Run::start(Console::writer()) else {
+    let Some(mut run) = hilshare_run::start!(Console::writer()) else {
         return;
     };
-    let mut samples = signal();
-    run.check_within_budget(
-        "real_transform_256",
-        EXPECTED_PEAKS,
-        REAL_TRANSFORM_256_BUDGET,
-        || {
-            let bins = microfft::real::rfft_256(black_box(&mut samples));
+    run.check("real_transform_256")
+        .budget(REAL_TRANSFORM_256_BUDGET)
+        .setup(signal)
+        .expect(EXPECTED_PEAKS, |samples| {
+            let bins = microfft::real::rfft_256(black_box(samples));
             let mut powers = [0.0f32; SAMPLE_COUNT / 2];
             for (power, bin) in powers.iter_mut().zip(bins.iter()) {
                 *power = bin.norm_sqr();
@@ -84,8 +83,7 @@ fn main() {
                 powers_in_tolerance: within_tolerance(powers[LOW_TONE_BIN], LOW_TONE_POWER)
                     && within_tolerance(powers[HIGH_TONE_BIN], HIGH_TONE_POWER),
             }
-        },
-    );
+        });
     run.finish();
 }
 

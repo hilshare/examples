@@ -25,3 +25,5 @@ if ! git -C third-party/libtock-c apply --reverse --check "$PWD/libtock-c-init-a
 fi
 # Mbed TLS v3.6.7, the 3.6 LTS branch.
 fetch mbedtls https://github.com/Mbed-TLS/mbedtls 068ff080b369adfac81509f9b57b2afabaf82dc5
+# The check code of the app: hilshare/run.h.
+fetch run https://github.com/hilshare/run b34fbf0e7acf7d872e2b2f8c9b1ec1fe8dff9493

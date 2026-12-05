@@ -11,7 +11,7 @@ with two changes:
 2. The checks in `src/main.rs`.
 
 Everything else comes from the template. Each check in `src/main.rs` has a budget for each board:
-1.1 × the time of one run, rounded up.
+1.1 × the mean time of one run, rounded up.
 
 ## Run it
 

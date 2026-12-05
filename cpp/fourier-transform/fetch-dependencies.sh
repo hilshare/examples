@@ -25,3 +25,5 @@ if ! git -C third-party/libtock-c apply --reverse --check "$PWD/libtock-c-init-a
 fi
 # KISS FFT 131.2.0.
 fetch kissfft https://github.com/mborgerding/kissfft 7bce4153c6bc8aba2db0e889e576f9d00505cbe1
+# The check code of the app: hilshare/run.h.
+fetch run https://github.com/hilshare/run b34fbf0e7acf7d872e2b2f8c9b1ec1fe8dff9493

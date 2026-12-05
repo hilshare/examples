@@ -1,7 +1,7 @@
 // Three problems with fixed inputs: the primes below 100 000, an edit distance, and the solutions
 // of 8 queens.
 
-#include "run.h"
+#include "hilshare/run.h"
 
 namespace {
 
@@ -20,11 +20,11 @@ constexpr int edit_distance_expected = 25;
 constexpr uint32_t queens = 8;
 constexpr int eight_queens_expected = 92;
 constexpr Budget primes_below_100000_budget{
-    .nucleo_f411re = 10417, .raspberry_pi_pico_2 = 5850, .xiao_esp32c3 = 7005, .nrf52840_dk = 33389, .nucleo_h753zi = 1344};
+    .nucleo_f411re = 10417, .raspberry_pi_pico_2 = 5826, .xiao_esp32c3 = 6988, .nrf52840_dk = 16358, .nucleo_h753zi = 1353};
 constexpr Budget edit_distance_budget{
-    .nucleo_f411re = 2502, .raspberry_pi_pico_2 = 1465, .xiao_esp32c3 = 2443, .nrf52840_dk = 8918, .nucleo_h753zi = 601};
+    .nucleo_f411re = 2970, .raspberry_pi_pico_2 = 1694, .xiao_esp32c3 = 2459, .nrf52840_dk = 4681, .nucleo_h753zi = 417};
 constexpr Budget eight_queens_budget{
-    .nucleo_f411re = 1095, .raspberry_pi_pico_2 = 682, .xiao_esp32c3 = 653, .nrf52840_dk = 2844, .nucleo_h753zi = 153};
+    .nucleo_f411re = 1096, .raspberry_pi_pico_2 = 666, .xiao_esp32c3 = 647, .nrf52840_dk = 1710, .nucleo_h753zi = 152};
 
 // The primes below limit: a sieve of Eratosthenes over the odd numbers, one bit each.
 uint32_t primes_below(uint32_t limit) {
@@ -93,23 +93,23 @@ int main() {
   if (!start_run(run)) {
     return 0;
   }
-  check_within_budget(run, "primes_below_100000", primes_expected, primes_below_100000_budget, [] {
+  check(run, "primes_below_100000", primes_expected, [] {
     uint32_t limit = primes_limit;
     keep(limit);
     return static_cast<int>(primes_below(limit));
-  });
-  check_within_budget(run, "edit_distance", edit_distance_expected, edit_distance_budget, [] {
+  }, {.budget = primes_below_100000_budget});
+  check(run, "edit_distance", edit_distance_expected, [] {
     const char* source = edit_source;
     const char* target = edit_target;
     keep(source);
     keep(target);
     return static_cast<int>(edit_distance(source, edit_source_length, target, edit_target_length));
-  });
-  check_within_budget(run, "eight_queens", eight_queens_expected, eight_queens_budget, [] {
+  }, {.budget = edit_distance_budget});
+  check(run, "eight_queens", eight_queens_expected, [] {
     uint32_t full = (1u << queens) - 1;
     keep(full);
     return static_cast<int>(queen_placements(0, 0, 0, full));
-  });
+  }, {.budget = eight_queens_budget});
   finish_run(run);
   return 0;
 }

@@ -3,7 +3,7 @@
 
 #include <kiss_fftr.h>
 
-#include "run.h"
+#include "hilshare/run.h"
 
 namespace {
 
@@ -21,9 +21,9 @@ constexpr float low_tone_power = 16384.0f;
 constexpr float high_tone_power = 4096.0f;
 constexpr float power_tolerance = 0.02f;
 constexpr Budget kiss_fftr_alloc_budget{
-    .nucleo_f411re = 10232, .raspberry_pi_pico_2 = 6807, .xiao_esp32c3 = 12939, .nrf52840_dk = 35033, .nucleo_h753zi = 2018};
+    .nucleo_f411re = 10232, .raspberry_pi_pico_2 = 6520, .xiao_esp32c3 = 12631, .nrf52840_dk = 16785, .nucleo_h753zi = 1881};
 constexpr Budget real_transform_256_budget{
-    .nucleo_f411re = 3377, .raspberry_pi_pico_2 = 2494, .xiao_esp32c3 = 4126, .nrf52840_dk = 12703, .nucleo_h753zi = 695};
+    .nucleo_f411re = 3377, .raspberry_pi_pico_2 = 2368, .xiao_esp32c3 = 3973, .nrf52840_dk = 5688, .nucleo_h753zi = 686};
 
 // The largest bin, the second largest bin, and whether the power of each tone is within
 // power_tolerance of its expected value.
@@ -38,7 +38,7 @@ bool operator==(const Peaks& left, const Peaks& right) {
          left.powers_in_tolerance == right.powers_in_tolerance;
 }
 
-// The answer text of a Peaks answer. report() of run.h finds it by argument-dependent lookup.
+// The answer text of a Peaks answer. report() of hilshare/run.h finds it by argument-dependent lookup.
 void format_answer(char (&printed)[answer_size], Peaks answer) {
   snprintf(printed, sizeof(printed), "%d,%d%s", answer.first, answer.second,
            answer.powers_in_tolerance ? "" : ",power_outside_tolerance");
@@ -97,14 +97,14 @@ int main() {
     return 0;
   }
   // kiss_fftr_alloc computes the twiddles with cos and sin.
-  check_within_budget(run, "kiss_fftr_alloc", true, kiss_fftr_alloc_budget, [] {
+  check(run, "kiss_fftr_alloc", true, [] {
     size_t memory_length = sizeof(transform_memory);
     configuration = kiss_fftr_alloc(sample_count, 0, transform_memory, &memory_length);
     return configuration != nullptr;
-  });
+  }, {.budget = kiss_fftr_alloc_budget});
   if (configuration != nullptr) {
     signal(samples);
-    check_within_budget(run, "real_transform_256", expected_peaks, real_transform_256_budget, [] {
+    check(run, "real_transform_256", expected_peaks, [] {
       keep(samples);
       kiss_fft_cpx bins[sample_count / 2 + 1];
       kiss_fftr(configuration, samples, bins);
@@ -116,7 +116,7 @@ int main() {
       peaks.powers_in_tolerance = within_tolerance(powers[low_tone_bin], low_tone_power) &&
                                   within_tolerance(powers[high_tone_bin], high_tone_power);
       return peaks;
-    });
+    }, {.budget = real_transform_256_budget});
   }
   finish_run(run);
   return 0;
