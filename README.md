@@ -1,6 +1,6 @@
 # HILShare examples
 
-Six Tock apps, made from the HILShare templates, that run on five physical boards from each push:
+Six [Tock](https://github.com/tock/tock) apps, made from the HILShare templates, that run on five physical boards from each push:
 an ST Nucleo-F411RE, a Raspberry Pi Pico 2, a Seeed Studio XIAO ESP32-C3, a Nordic nRF52840-DK and
 an ST Nucleo-H753ZI. Each app builds one source of its library for each board: Cortex-M4,
 Cortex-M33, Cortex-M7 and RV32IMC. You need no board, no token and no secret.
