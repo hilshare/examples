@@ -1,10 +1,10 @@
 # fourier-transform-cpp
 
-This app runs a 256-point real FFT of KISS FFT 131.2.0 on a signal with two tones. The two largest bins must be the two tones. The same source of KISS FFT runs on each of the five boards.
+This app runs a 256-point real FFT of KISS FFT 131.2.0 on a signal with two tones. The two largest bins must be the two tones. The same source of KISS FFT runs on each of the five boards. The times are in [the figures](../../README.md#the-figures).
 
-## Changes from the template
+## What changed from the template
 
-This directory is `board/` of [hilshare/template-cpp](https://github.com/hilshare/template-cpp)
+This folder is `board/` of [hilshare/template-cpp](https://github.com/hilshare/template-cpp)
 with three changes:
 
 1. The package name `fourier-transform-cpp`, in `Makefile`.
@@ -17,13 +17,15 @@ with three changes:
 
 3. The checks in `main.cc`.
 
-The other files are the files of the template. Each check in `main.cc` has a budget for each
-board: `ceil(1.1 × us)` of one run on HILShare kernel `0.4.1`, and `0.4.2` on the Nucleo-H753ZI.
+Everything else comes from the template. Each check in `main.cc` has a budget for each board:
+1.1 × the time of one run, rounded up.
 
-## Run
+## Run it
 
-`./build-tab.sh` writes `build/fourier-transform-cpp.tab`. In your own repository, run this step
-after the build, in a job with these permissions:
+From this folder, `./build-tab.sh` builds `build/fourier-transform-cpp.tab`
+([what you need](../../README.md#build-on-your-own-machine)). In a workflow, build in one job, then
+run the action on the TAB in a second job with these permissions, as
+[board.yml](../../.github/workflows/board.yml) does:
 
 ```yaml
 permissions:

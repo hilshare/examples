@@ -7,14 +7,13 @@
 mod allocator;
 mod run;
 
-use core::fmt::{Display, Formatter};
 use core::hint::black_box;
 
 use aes::cipher::{BlockCipherEncrypt, KeyInit};
 use aes::Aes128;
 use libtock::console::Console;
 use libtock::runtime::set_main;
-use run::{Budget, Run};
+use run::{Budget, HexadecimalBytes, Run};
 use sha2::{Digest, Sha256};
 
 set_main! {main}
@@ -70,18 +69,6 @@ const AES128_4096_BYTES_BUDGET: Budget = Budget {
     nucleo_h753zi: 1563,
 };
 
-/// Bytes as lowercase hexadecimal, with no separator.
-#[derive(PartialEq)]
-struct Bytes<const LENGTH: usize>([u8; LENGTH]);
-
-impl<const LENGTH: usize> Display for Bytes<LENGTH> {
-    fn fmt(&self, formatter: &mut Formatter<'_>) -> core::fmt::Result {
-        self.0
-            .iter()
-            .try_for_each(|byte| write!(formatter, "{byte:02x}"))
-    }
-}
-
 fn main() {
     let Some(mut run) = Run::start(Console::writer()) else {
         return;
@@ -93,38 +80,43 @@ fn main() {
     }
     let cipher = Aes128::new((&KEY).into());
 
-    run.check_within_budget("sha256_abc", Bytes(SHA256_ABC), SHA256_ABC_BUDGET, || {
-        let digest: [u8; 32] = Sha256::digest(black_box(b"abc")).into();
-        Bytes(digest)
-    });
+    run.check_within_budget(
+        "sha256_abc",
+        HexadecimalBytes(SHA256_ABC),
+        SHA256_ABC_BUDGET,
+        || {
+            let digest: [u8; 32] = Sha256::digest(black_box(b"abc")).into();
+            HexadecimalBytes(digest)
+        },
+    );
     run.check_within_budget(
         "sha256_4096_bytes",
-        Bytes(SHA256_BUFFER),
+        HexadecimalBytes(SHA256_BUFFER),
         SHA256_4096_BYTES_BUDGET,
         || {
             let digest: [u8; 32] = Sha256::digest(black_box(buffer.as_flattened())).into();
-            Bytes(digest)
+            HexadecimalBytes(digest)
         },
     );
     run.check_within_budget(
         "aes128_fips197",
-        Bytes(FIPS197_CIPHERTEXT),
+        HexadecimalBytes(FIPS197_CIPHERTEXT),
         AES128_FIPS197_BUDGET,
         || {
             let mut block = black_box(FIPS197_PLAINTEXT);
             cipher.encrypt_block((&mut block).into());
-            Bytes(block)
+            HexadecimalBytes(block)
         },
     );
     run.check_within_budget(
         "aes128_4096_bytes",
-        Bytes(AES128_BUFFER_LAST_BLOCK),
+        HexadecimalBytes(AES128_BUFFER_LAST_BLOCK),
         AES128_4096_BYTES_BUDGET,
         || {
             for block in black_box(&mut buffer).iter_mut() {
                 cipher.encrypt_block(block.into());
             }
-            Bytes(buffer[BLOCK_COUNT - 1])
+            HexadecimalBytes(buffer[BLOCK_COUNT - 1])
         },
     );
     run.finish();
