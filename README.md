@@ -1,11 +1,16 @@
 # HILShare examples
 
-Six [Tock](https://github.com/tock/tock) apps, made from the HILShare templates, that run on five physical boards from each push:
-an ST Nucleo-F411RE, a Raspberry Pi Pico 2, a Seeed Studio XIAO ESP32-C3, a Nordic nRF52840-DK and
-an ST Nucleo-H753ZI. Each app builds one source of its library for each board: Cortex-M4,
-Cortex-M33, Cortex-M7 and RV32IMC. You need no board, no token and no secret.
+Six small apps with real libraries, three in Rust and three in C++. Each push runs all six on the
+five dev boards on my desk: an ST Nucleo-F411RE, a Raspberry Pi Pico 2, a Seeed Studio XIAO
+ESP32-C3, a Nordic nRF52840-DK and an ST Nucleo-H753ZI. You need no board, no token and no secret.
 
-One push runs six TABs on five boards, so it uses 30 of the 60 runs that an account has each day.
+Each one is an app for [Tock](https://github.com/tock/tock), an embedded operating system written in
+Rust that keeps each app in its own memory. One library source builds for the four cores of the
+boards: the Arm Cortex-M4, Cortex-M33 and Cortex-M7, and the RISC-V core of the XIAO, RV32IMC.
+
+The build of each app is one file, a TAB. A TAB holds one TBF for each board, and a TBF is the app,
+built for one board. One push runs six TABs on five boards, so it uses 30 of the 60 runs that an
+account has each day.
 
 | Example | Rust | C++ |
 |---|---|---|
@@ -113,4 +118,4 @@ Open a pull request, or post it in
 
 ## Licence
 
-Apache License 2.0. Refer to [LICENSE](LICENSE).
+Apache License 2.0, in [LICENSE](LICENSE).
