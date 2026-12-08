@@ -121,8 +121,8 @@ crash only stops the app.
 
 ## Made your own?
 
-Open a pull request, or post it in
-[Show and tell](https://github.com/orgs/hilshare/discussions/categories/show-and-tell).
+Open a pull request, or send it to
+[Show and tell](https://github.com/hilshare/show-and-tell), where I pick five favorites each month.
 [CONTRIBUTING.md](CONTRIBUTING.md) gives the steps.
 
 ## Licence
