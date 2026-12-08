@@ -18,8 +18,9 @@ Cortex-M7, and the RISC-V core of the XIAO.
 
 ## The figures
 
-The time of each check on each board, in microseconds, from one run on 2026-12-05. Each one is the
-mean of 5 timed runs after a warm-up.
+The time of each check on each board, in microseconds, from
+[one run on 2026-12-05](https://github.com/hilshare/examples/actions/runs/47564803355). Each one is
+the mean of 5 timed runs after a warm-up.
 
 | Example | Check | Nucleo-F411RE | Raspberry Pi Pico 2 | XIAO ESP32-C3 | nRF52840-DK | Nucleo-H753ZI |
 |---|---|---:|---:|---:|---:|---:|
@@ -51,7 +52,9 @@ Before you compare these with a datasheet:
   that for the time of one.
 - The two sensor-fusion libraries run different filters (Madgwick in `ahrs`, x-io's own AHRS in
   Fusion), so that pair compares libraries. The two Kalman filters do the same math. Algorithms is
-  the same code in both languages, so that's the clean compiler comparison: LLVM vs GCC 13.
+  the same code in both languages, so that's the clean compiler comparison: LLVM vs GCC 13 (with
+  the template flags as they are: Rust uses `-O3` with LTO and fixed addresses, C++ uses `-O2` and
+  position-independent code on the Arm boards).
 - These are warm-cache figures. Even so, `one_update` on the Pico 2 costs 2 to 3 times more,
   compared with its share of `turn_120_degrees`, than it does on the F411. The Pico 2 runs code from
   external flash through a small cache, and a single update pays for misses that a long loop spreads
@@ -67,8 +70,8 @@ Before you compare these with a datasheet:
 4. Push. The workflow builds your app once for each board, and
    [hilshare/action](https://github.com/hilshare/action) runs it on the boards.
 
-Each example here is exactly that, and two of them bring a real library. Its README lists what it
-changed from the template.
+Each example here is exactly that, and four of them bring a real library: both sensor-fusion apps
+and both state-estimation apps. Each README lists what it changed from the template.
 
 ## All boards or one board
 

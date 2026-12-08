@@ -139,32 +139,32 @@ jobs:
       # An owner has one active job on each board, so the steps run in sequence. The boards of a
       # step run at one time.
       - name: Rust, sensor fusion
-        uses: hilshare/action@b1d5f7bf4b2d484c20aa3339b3a7c27f2cc6545a # v1.9.1
+        uses: hilshare/action@8bebbb74afb13dc333dfc13e04ff549e2c592c04 # v1.10.0
         with:
           app: tabs/sensor-fusion-rust.tab
           board: all
       - name: Rust, state estimation
-        uses: hilshare/action@b1d5f7bf4b2d484c20aa3339b3a7c27f2cc6545a # v1.9.1
+        uses: hilshare/action@8bebbb74afb13dc333dfc13e04ff549e2c592c04 # v1.10.0
         with:
           app: tabs/state-estimation-rust.tab
           board: all
       - name: Rust, algorithms
-        uses: hilshare/action@b1d5f7bf4b2d484c20aa3339b3a7c27f2cc6545a # v1.9.1
+        uses: hilshare/action@8bebbb74afb13dc333dfc13e04ff549e2c592c04 # v1.10.0
         with:
           app: tabs/algorithms-rust.tab
           board: all
       - name: C++, sensor fusion
-        uses: hilshare/action@b1d5f7bf4b2d484c20aa3339b3a7c27f2cc6545a # v1.9.1
+        uses: hilshare/action@8bebbb74afb13dc333dfc13e04ff549e2c592c04 # v1.10.0
         with:
           app: tabs/sensor-fusion-cpp.tab
           board: all
       - name: C++, state estimation
-        uses: hilshare/action@b1d5f7bf4b2d484c20aa3339b3a7c27f2cc6545a # v1.9.1
+        uses: hilshare/action@8bebbb74afb13dc333dfc13e04ff549e2c592c04 # v1.10.0
         with:
           app: tabs/state-estimation-cpp.tab
           board: all
       - name: C++, algorithms
-        uses: hilshare/action@b1d5f7bf4b2d484c20aa3339b3a7c27f2cc6545a # v1.9.1
+        uses: hilshare/action@8bebbb74afb13dc333dfc13e04ff549e2c592c04 # v1.10.0
         with:
           app: tabs/algorithms-cpp.tab
           board: all

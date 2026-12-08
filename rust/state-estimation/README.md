@@ -28,9 +28,9 @@ of three runs, rounded up.
 ## Run it
 
 From this folder, `./build-tab.sh` builds `target/tab/state-estimation-rust.tab`
-([what you need](../../README.md#build-on-your-own-machine)). In a workflow, build in one job, then
-run the action on the TAB in a second job with these permissions, as
-[board.yml](../../.github/workflows/board.yml) does:
+([what you need](../../README.md#build-on-your-own-machine)). In a workflow, build in one job and
+upload the TAB. In a second job, download it to `tabs/` and run the action with these permissions,
+as [board.yml](../../.github/workflows/board.yml) does:
 
 ```yaml
 permissions:
@@ -40,7 +40,7 @@ permissions:
 steps:
   - uses: hilshare/action@v1
     with:
-      app: target/tab/state-estimation-rust.tab
+      app: tabs/state-estimation-rust.tab
       board: all
 ```
 

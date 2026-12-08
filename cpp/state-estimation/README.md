@@ -28,8 +28,8 @@ of three runs, rounded up.
 
 From this folder, run `./fetch-dependencies.sh` once, then `./build-tab.sh` builds
 `build/state-estimation-cpp.tab` ([what you need](../../README.md#build-on-your-own-machine)). In a
-workflow, build in one job, then run the action on the TAB in a second job with these permissions,
-as [board.yml](../../.github/workflows/board.yml) does:
+workflow, build in one job and upload the TAB. In a second job, download it to `tabs/` and run the
+action with these permissions, as [board.yml](../../.github/workflows/board.yml) does:
 
 ```yaml
 permissions:
@@ -39,7 +39,7 @@ permissions:
 steps:
   - uses: hilshare/action@v1
     with:
-      app: build/state-estimation-cpp.tab
+      app: tabs/state-estimation-cpp.tab
       board: all
 ```
 

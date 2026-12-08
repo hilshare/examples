@@ -4,7 +4,9 @@ This app runs three classic algorithms with no library: the primes below 100,000
 the shortest path across a 64×64 grid map with A*, and a 9-sample median filter over 1,024 noisy
 12-bit sensor samples. Walls every 8 rows make A* wind across the whole map, so the path is 548
 steps. The Rust example runs the same code, so the two figures compare the compilers (LLVM and GCC
-13), not two libraries. The times are in [the figures](../../README.md#the-figures).
+13), not two libraries. Both use the template flags as they are: Rust gets `-O3` with LTO and fixed
+addresses, C++ gets `-O2` and position-independent code on the Arm boards. The times are in
+[the figures](../../README.md#the-figures).
 
 ## What changed from the template
 
@@ -21,8 +23,8 @@ of three runs, rounded up.
 
 From this folder, run `./fetch-dependencies.sh` once, then `./build-tab.sh` builds
 `build/algorithms-cpp.tab` ([what you need](../../README.md#build-on-your-own-machine)). In a
-workflow, build in one job, then run the action on the TAB in a second job with these permissions,
-as [board.yml](../../.github/workflows/board.yml) does:
+workflow, build in one job and upload the TAB. In a second job, download it to `tabs/` and run the
+action with these permissions, as [board.yml](../../.github/workflows/board.yml) does:
 
 ```yaml
 permissions:
@@ -32,7 +34,7 @@ permissions:
 steps:
   - uses: hilshare/action@v1
     with:
-      app: build/algorithms-cpp.tab
+      app: tabs/algorithms-cpp.tab
       board: all
 ```
 

@@ -11,7 +11,7 @@ license = "Apache-2.0"
 publish = false
 
 [dependencies]
-hilshare-run = { git = "https://github.com/hilshare/run", tag = "v0.1.0" }
+hilshare-run = { git = "https://github.com/hilshare/run", tag = "v0.1.1" }
 # Exact versions: a new version moves the figures of README.md. nalgebra is the version that
 # `ahrs` uses, for its `Vector3`.
 ahrs = { version = "=0.8.0", default-features = false, features = ["field_access"] }

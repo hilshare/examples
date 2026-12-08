@@ -11,7 +11,7 @@ license = "Apache-2.0"
 publish = false
 
 [dependencies]
-hilshare-run = { git = "https://github.com/hilshare/run", tag = "v0.1.0" }
+hilshare-run = { git = "https://github.com/hilshare/run", tag = "v0.1.1" }
 # Exact versions: a new version moves the figures of README.md. nalgebra is the version that
 # `adskalman` uses, for its matrices.
 adskalman = { version = "=0.18.0", default-features = false }
