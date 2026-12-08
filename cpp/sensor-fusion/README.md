@@ -28,10 +28,10 @@ of three runs, rounded up.
 
 ## Run it
 
-From this folder, `./build-tab.sh` builds `build/sensor-fusion-cpp.tab`
-([what you need](../../README.md#build-on-your-own-machine)). In a workflow, build in one job, then
-run the action on the TAB in a second job with these permissions, as
-[board.yml](../../.github/workflows/board.yml) does:
+From this folder, run `./fetch-dependencies.sh` once, then `./build-tab.sh` builds
+`build/sensor-fusion-cpp.tab` ([what you need](../../README.md#build-on-your-own-machine)). In a
+workflow, build in one job, then run the action on the TAB in a second job with these permissions,
+as [board.yml](../../.github/workflows/board.yml) does:
 
 ```yaml
 permissions:
