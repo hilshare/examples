@@ -102,6 +102,10 @@ You don't need this to run the examples, but it's handy for fast build checks.
 
 ## What a run prints
 
+The summary of each run opens with a table like this one, here from the template's one check:
+
+![The HILShare step summary of a template run: all 5 boards passed, with the time of crc32 on each board](https://raw.githubusercontent.com/hilshare/.github/main/profile/step-summary.png)
+
 This is `sensor-fusion-rust` on a Nucleo-F411RE. The kernel prints the lines that start with `␞`
 (the byte `0x1E`), and the app prints the rest:
 
