@@ -20,7 +20,8 @@ Cortex-M7, and the RISC-V core of the XIAO.
 
 The time of each check on each board, in microseconds, from
 [one run on 2026-12-05](https://github.com/hilshare/examples/actions/runs/47564803355). Each one is
-the mean of 5 timed runs after a warm-up.
+the mean of 5 timed runs after a warm-up. Want fresh numbers? Every push runs again, so
+[the latest runs](https://github.com/hilshare/examples/actions/workflows/board.yml) have them.
 
 | Example | Check | Nucleo-F411RE | Raspberry Pi Pico 2 | XIAO ESP32-C3 | nRF52840-DK | Nucleo-H753ZI |
 |---|---|---:|---:|---:|---:|---:|
@@ -104,7 +105,7 @@ You don't need this to run the examples, but it's handy for fast build checks.
 
 The summary of each run opens with a table like this one, here from the template's one check:
 
-![The HILShare step summary of a template run: all 5 boards passed, with the time of crc32 on each board](https://raw.githubusercontent.com/hilshare/.github/main/profile/step-summary.png)
+![The HILShare step summary of a template run: all 5 boards passed, with the time of fibonacci on each board](https://raw.githubusercontent.com/hilshare/.github/main/profile/step-summary.png)
 
 This is `sensor-fusion-rust` on a Nucleo-F411RE. The kernel prints the lines that start with `␞`
 (the byte `0x1E`), and the app prints the rest:
