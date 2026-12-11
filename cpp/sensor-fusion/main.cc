@@ -21,11 +21,11 @@ constexpr float first_field_y = -0.00261798192f;
 constexpr float one_update_heading = 0.3f;
 constexpr float one_update_tolerance = 0.1f;
 constexpr Budget one_update_budget{
-    .nucleo_f411re = 21, .raspberry_pi_pico_2 = 19, .xiao_esp32c3 = 116, .nrf52840_dk = 35, .nucleo_h753zi = 5};
+    .nucleo_f411re = 10, .raspberry_pi_pico_2 = 7, .xiao_esp32c3 = 116, .nrf52840_dk = 16, .nucleo_h753zi = 2};
 constexpr float turn_heading = 120.0f;
 constexpr float turn_tolerance = 1.0f;
 constexpr Budget turn_120_degrees_budget{
-    .nucleo_f411re = 2096, .raspberry_pi_pico_2 = 1270, .xiao_esp32c3 = 36757, .nrf52840_dk = 3488, .nucleo_h753zi = 409};
+    .nucleo_f411re = 2076, .raspberry_pi_pico_2 = 1257, .xiao_esp32c3 = 36757, .nrf52840_dk = 3461, .nucleo_h753zi = 405};
 
 // The magnetometer x and y after each sample: (0.5 cos ψ, −0.5 sin ψ) with ψ = 0.3°·(k+1), by
 // v[k] = 2 cos(0.3°) v[k−1] − v[k−2]. z stays field_up.
