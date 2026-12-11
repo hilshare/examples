@@ -26,4 +26,4 @@ git -C third-party/libtock-c apply "$PWD/libtock-c-init-array.patch"
 # x-io Fusion v1.3.4.
 fetch fusion https://github.com/xioTechnologies/Fusion 1c688c3e924e22b3173c4475b334a9f2cf48f551
 # The check code of the app: hilshare/run.h.
-fetch run https://github.com/hilshare/run c4346c9d3b1128bd82eae878f8a0c3af446a4714
+fetch run https://github.com/hilshare/run 1176876874b5042c86e491fd9aaffb6cf5cbeaab

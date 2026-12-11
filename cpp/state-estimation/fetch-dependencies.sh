@@ -26,4 +26,4 @@ git -C third-party/libtock-c apply "$PWD/libtock-c-init-array.patch"
 # TinyEKF, a pinned commit of the master branch.
 fetch tinyekf https://github.com/simondlevy/TinyEKF ba0d2a90e22f2f4e4120a91cb05ca2ca6a8e8da3
 # The check code of the app: hilshare/run.h.
-fetch run https://github.com/hilshare/run c4346c9d3b1128bd82eae878f8a0c3af446a4714
+fetch run https://github.com/hilshare/run 1176876874b5042c86e491fd9aaffb6cf5cbeaab
