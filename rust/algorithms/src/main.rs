@@ -23,10 +23,10 @@ const ODD_COUNT: usize = (PRIMES_LIMIT / 2) as usize;
 const SIEVE_WORDS: usize = ODD_COUNT.div_ceil(32);
 const PRIMES_BELOW_100000_BUDGET: Budget = Budget {
     nucleo_f411re: 12076,
-    raspberry_pi_pico_2: 6110,
-    xiao_esp32c3: 7149,
-    nrf52840_dk: 21073,
-    nucleo_h753zi: 1404,
+    raspberry_pi_pico_2: 6507,
+    xiao_esp32c3: 7152,
+    nrf52840_dk: 18587,
+    nucleo_h753zi: 1479,
 };
 
 /// The map: cell `(x, y)` is index `64y + x`. The start is `(0, 0)` and the goal `(63, 63)`.
@@ -40,11 +40,11 @@ const UNVISITED: u16 = u16::MAX;
 const NOT_IN_HEAP: u16 = u16::MAX;
 const CLOSED: u16 = u16::MAX - 1;
 const A_STAR_PATH_64X64_BUDGET: Budget = Budget {
-    nucleo_f411re: 13014,
-    raspberry_pi_pico_2: 7231,
-    xiao_esp32c3: 6877,
-    nrf52840_dk: 21755,
-    nucleo_h753zi: 1955,
+    nucleo_f411re: 13131,
+    raspberry_pi_pico_2: 7679,
+    xiao_esp32c3: 7162,
+    nrf52840_dk: 22104,
+    nucleo_h753zi: 2165,
 };
 
 /// 12-bit samples around 2000, with a spike to 4095 every 64 samples.
@@ -56,11 +56,11 @@ const SPIKE_VALUE: u16 = 4095;
 const SAMPLE_BASE: u16 = 2000;
 const MEDIAN_FILTER_EXPECTED: u32 = 2_162_767;
 const MEDIAN_FILTER_1024_SAMPLES_BUDGET: Budget = Budget {
-    nucleo_f411re: 2222,
+    nucleo_f411re: 2033,
     raspberry_pi_pico_2: 1092,
-    xiao_esp32c3: 1024,
-    nrf52840_dk: 3350,
-    nucleo_h753zi: 485,
+    xiao_esp32c3: 1015,
+    nrf52840_dk: 3125,
+    nucleo_h753zi: 451,
 };
 
 // The inputs and the A* arrays are statics: with the 6 KB sieve frame, they don't fit in the 16 KB

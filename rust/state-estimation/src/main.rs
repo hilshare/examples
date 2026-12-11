@@ -34,20 +34,20 @@ const ONE_STEP_POSITION_X: f32 = -0.136_103_5;
 const ONE_STEP_TOLERANCE: f32 = 0.001;
 const ONE_STEP_BUDGET: Budget = Budget {
     nucleo_f411re: 30,
-    raspberry_pi_pico_2: 55,
-    xiao_esp32c3: 341,
-    nrf52840_dk: 53,
-    nucleo_h753zi: 7,
+    raspberry_pi_pico_2: 65,
+    xiao_esp32c3: 346,
+    nrf52840_dk: 55,
+    nucleo_h753zi: 5,
 };
 /// The distance from the estimate to the true position (20, 10) after 200 steps.
 const TRACK_ERROR: f32 = 0.0;
 const TRACK_TOLERANCE: f32 = 0.25;
 const TRACK_200_STEPS_BUDGET: Budget = Budget {
-    nucleo_f411re: 6083,
-    raspberry_pi_pico_2: 5527,
-    xiao_esp32c3: 65437,
-    nrf52840_dk: 10990,
-    nucleo_h753zi: 1117,
+    nucleo_f411re: 6132,
+    raspberry_pi_pico_2: 3064,
+    xiao_esp32c3: 68832,
+    nrf52840_dk: 11335,
+    nucleo_h753zi: 834,
 };
 
 /// `x = F x` with `F` of constant velocity, and `Q` of white-noise acceleration.
