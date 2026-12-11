@@ -19,28 +19,28 @@ Cortex-M7, and the RISC-V core of the XIAO.
 ## The figures
 
 The time of each check on each board, in microseconds, from
-[one run on 2026-12-11](https://github.com/hilshare/examples/actions/runs/48804484345). Each one is
+[one run on 2026-12-11](https://github.com/hilshare/examples/actions/runs/48814070572). Each one is
 the mean of 5 timed runs after a warm-up. Want fresh numbers? Every push runs again, so
 [the latest runs](https://github.com/hilshare/examples/actions/workflows/board.yml) have them.
 
 | Example | Check | Nucleo-F411RE | Raspberry Pi Pico 2 | XIAO ESP32-C3 | nRF52840-DK | Nucleo-H753ZI |
 |---|---|---:|---:|---:|---:|---:|
 | **With libraries** | | | | | | |
-| `sensor-fusion-rust` | `one_update` | 12.9 | 15.4 | 137 | 23.8 | 2.82 |
+| `sensor-fusion-rust` | `one_update` | 12.9 | 15 | 137 | 23.8 | 2.82 |
 | `sensor-fusion-rust` | `turn_120_degrees` | 2,876 | 2,014 | 49,901 | 5,042 | 687 |
-| `sensor-fusion-cpp` | `one_update` | 18.6 | 14.8 | 105 | 31.4 | 3.84 |
-| `sensor-fusion-cpp` | `turn_120_degrees` | 1,905 | 1,152 | 33,415 | 3,171 | 371 |
-| `state-estimation-rust` | `one_step` | 22.8 | 20.7 | 307 | 49 | 3.66 |
+| `sensor-fusion-cpp` | `one_update` | 8.79 | 5.53 | 105 | 14.3 | 1.74 |
+| `sensor-fusion-cpp` | `turn_120_degrees` | 1,887 | 1,141 | 33,415 | 3,146 | 368 |
+| `state-estimation-rust` | `one_step` | 22.8 | 19.5 | 307 | 49 | 3.58 |
 | `state-estimation-rust` | `track_200_steps` | 4,849 | 2,729 | 62,531 | 10,330 | 757 |
-| `state-estimation-cpp` | `one_step` | 40 | 42.2 | 323 | 70.3 | 2.39 |
-| `state-estimation-cpp` | `track_200_steps` | 8,250 | 5,027 | 54,586 | 14,499 | 468 |
+| `state-estimation-cpp` | `one_step` | 40 | 40.9 | 323 | 70.3 | 2.37 |
+| `state-estimation-cpp` | `track_200_steps` | 8,246 | 5,036 | 54,586 | 14,490 | 468 |
 | **No libraries** | | | | | | |
 | `algorithms-rust` | `primes_below_100000` | 10,806 | 5,907 | 6,501 | 16,891 | 1,344 |
 | `algorithms-rust` | `a_star_path_64x64` | 12,570 | 6,979 | 6,511 | 21,305 | 1,968 |
 | `algorithms-rust` | `median_filter_1024_samples` | 1,965 | 992 | 922 | 2,911 | 410 |
 | `algorithms-cpp` | `primes_below_100000` | 9,406 | 5,304 | 6,356 | 14,697 | 1,221 |
-| `algorithms-cpp` | `a_star_path_64x64` | 10,015 | 5,754 | 6,292 | 15,484 | 1,633 |
-| `algorithms-cpp` | `median_filter_1024_samples` | 3,388 | 2,159 | 2,090 | 5,304 | 596 |
+| `algorithms-cpp` | `a_star_path_64x64` | 10,015 | 5,724 | 6,292 | 15,484 | 1,633 |
+| `algorithms-cpp` | `median_filter_1024_samples` | 3,388 | 2,130 | 2,090 | 5,304 | 596 |
 
 Before you compare these with a datasheet:
 
@@ -48,10 +48,10 @@ Before you compare these with a datasheet:
   software, which is why it's way behind on sensor fusion and state estimation.
 - Rust gets the FPU from `thumbv7em-none-eabihf` with `-C target-cpu=cortex-m4` on the F411 and the
   nRF52840-DK, from `thumbv8m.main-none-eabihf` with `-C target-cpu=cortex-m33` on the Pico 2, and
-  from `-C target-cpu=cortex-m7` on the Nucleo-H753ZI,
-  which does `f64` in hardware too. C++ gets it from `-mfloat-abi=softfp`, with `-mfpu=fpv5-d16` on
-  the Nucleo-H753ZI, because libtock-c only ships a soft-float newlib: your own code uses the FPU,
-  but `sinf` and friends still run in software.
+  from `-C target-cpu=cortex-m7` on the Nucleo-H753ZI, which does `f64` in hardware too. C++ gets
+  it from `-mfloat-abi=softfp`, with `-mcpu=cortex-m33` on the Pico 2 and `-mfpu=fpv5-d16` on the
+  Nucleo-H753ZI, and it links the FPU builds of newlib that come with libtock-c, so `sinf` and
+  friends run on the FPU too.
 - `turn_120_degrees` is 400 filter updates and `track_200_steps` is 200 filter steps. Divide by
   that for the time of one.
 - The two sensor-fusion libraries run different filters (Madgwick in `ahrs`, x-io's own AHRS in
@@ -59,10 +59,6 @@ Before you compare these with a datasheet:
   the same code in both languages, so that's the clean compiler comparison: LLVM vs GCC 13 (with
   the template flags as they are: Rust uses `-O3` with LTO and fixed addresses, C++ uses `-O3`
   and `-fno-math-errno` with no `_FORTIFY_SOURCE` and position-independent code on the Arm boards).
-- These are warm-cache figures. Even so, `one_update` on the Pico 2 costs 1.3 to 1.7 times more,
-  compared with its share of `turn_120_degrees`, than it does on the F411. The Pico 2 runs code from
-  external flash through a small cache, and a single update pays for misses that a long loop spreads
-  out.
 - These are real boards, so the next run gives figures that are a little different.
 
 ## Try it with your own library
