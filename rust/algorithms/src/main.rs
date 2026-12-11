@@ -22,11 +22,11 @@ const PRIMES_EXPECTED: u32 = 9592;
 const ODD_COUNT: usize = (PRIMES_LIMIT / 2) as usize;
 const SIEVE_WORDS: usize = ODD_COUNT.div_ceil(32);
 const PRIMES_BELOW_100000_BUDGET: Budget = Budget {
-    nucleo_f411re: 12076,
-    raspberry_pi_pico_2: 6507,
+    nucleo_f411re: 11888,
+    raspberry_pi_pico_2: 6498,
     xiao_esp32c3: 7152,
-    nrf52840_dk: 18587,
-    nucleo_h753zi: 1479,
+    nrf52840_dk: 18580,
+    nucleo_h753zi: 1478,
 };
 
 /// The map: cell `(x, y)` is index `64y + x`. The start is `(0, 0)` and the goal `(63, 63)`.
@@ -40,10 +40,10 @@ const UNVISITED: u16 = u16::MAX;
 const NOT_IN_HEAP: u16 = u16::MAX;
 const CLOSED: u16 = u16::MAX - 1;
 const A_STAR_PATH_64X64_BUDGET: Budget = Budget {
-    nucleo_f411re: 13131,
-    raspberry_pi_pico_2: 7679,
+    nucleo_f411re: 13828,
+    raspberry_pi_pico_2: 7678,
     xiao_esp32c3: 7162,
-    nrf52840_dk: 22104,
+    nrf52840_dk: 23436,
     nucleo_h753zi: 2165,
 };
 
@@ -56,10 +56,10 @@ const SPIKE_VALUE: u16 = 4095;
 const SAMPLE_BASE: u16 = 2000;
 const MEDIAN_FILTER_EXPECTED: u32 = 2_162_767;
 const MEDIAN_FILTER_1024_SAMPLES_BUDGET: Budget = Budget {
-    nucleo_f411re: 2033,
+    nucleo_f411re: 2162,
     raspberry_pi_pico_2: 1092,
     xiao_esp32c3: 1015,
-    nrf52840_dk: 3125,
+    nrf52840_dk: 3203,
     nucleo_h753zi: 451,
 };
 

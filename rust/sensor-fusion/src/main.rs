@@ -33,20 +33,20 @@ const FIRST_FIELD_Y: f32 = -0.002_617_982;
 const ONE_UPDATE_HEADING: f32 = 0.3;
 const ONE_UPDATE_TOLERANCE: f32 = 0.1;
 const ONE_UPDATE_BUDGET: Budget = Budget {
-    nucleo_f411re: 16,
-    raspberry_pi_pico_2: 31,
-    xiao_esp32c3: 154,
-    nrf52840_dk: 29,
+    nucleo_f411re: 15,
+    raspberry_pi_pico_2: 19,
+    xiao_esp32c3: 151,
+    nrf52840_dk: 27,
     nucleo_h753zi: 4,
 };
 const TURN_HEADING: f32 = 120.0;
 const TURN_TOLERANCE: f32 = 1.0;
 const TURN_120_DEGREES_BUDGET: Budget = Budget {
-    nucleo_f411re: 3472,
-    raspberry_pi_pico_2: 2262,
-    xiao_esp32c3: 54918,
-    nrf52840_dk: 5567,
-    nucleo_h753zi: 756,
+    nucleo_f411re: 3164,
+    raspberry_pi_pico_2: 2215,
+    xiao_esp32c3: 54892,
+    nrf52840_dk: 5546,
+    nucleo_h753zi: 755,
 };
 
 /// The magnetometer x and y after each sample: `(0.5 cos ψ, −0.5 sin ψ)` with `ψ = 0.3°·(k+1)`,

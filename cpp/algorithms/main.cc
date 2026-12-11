@@ -14,7 +14,7 @@ constexpr int primes_expected = 9592;
 constexpr uint32_t odd_count = primes_limit / 2;
 constexpr uint32_t sieve_words = (odd_count + 31) / 32;
 constexpr Budget primes_below_100000_budget{
-    .nucleo_f411re = 10347, .raspberry_pi_pico_2 = 5835, .xiao_esp32c3 = 6992, .nrf52840_dk = 16252, .nucleo_h753zi = 1347};
+    .nucleo_f411re = 10347, .raspberry_pi_pico_2 = 5835, .xiao_esp32c3 = 6992, .nrf52840_dk = 16168, .nucleo_h753zi = 1344};
 
 // The map: cell (x, y) is index 64y + x. The start is (0, 0) and the goal (63, 63).
 constexpr uint32_t grid_side = 64;
@@ -27,7 +27,7 @@ constexpr uint16_t unvisited = UINT16_MAX;
 constexpr uint16_t not_in_heap = UINT16_MAX;
 constexpr uint16_t closed = UINT16_MAX - 1;
 constexpr Budget a_star_path_64x64_budget{
-    .nucleo_f411re = 11291, .raspberry_pi_pico_2 = 6531, .xiao_esp32c3 = 6903, .nrf52840_dk = 17596, .nucleo_h753zi = 1923};
+    .nucleo_f411re = 11017, .raspberry_pi_pico_2 = 6330, .xiao_esp32c3 = 6921, .nrf52840_dk = 17033, .nucleo_h753zi = 1797};
 
 // 12-bit samples around 2000, with a spike to 4095 every 64 samples.
 constexpr uint32_t filter_sample_count = 1024;
@@ -38,7 +38,7 @@ constexpr uint16_t spike_value = 4095;
 constexpr uint16_t sample_base = 2000;
 constexpr int median_filter_expected = 2162767;
 constexpr Budget median_filter_1024_samples_budget{
-    .nucleo_f411re = 6298, .raspberry_pi_pico_2 = 3609, .xiao_esp32c3 = 2356, .nrf52840_dk = 9086, .nucleo_h753zi = 680};
+    .nucleo_f411re = 3727, .raspberry_pi_pico_2 = 2375, .xiao_esp32c3 = 2299, .nrf52840_dk = 5835, .nucleo_h753zi = 656};
 
 // The primes below limit: a sieve of Eratosthenes over the odd numbers, one bit each.
 uint32_t primes_below(uint32_t limit) {

@@ -26,12 +26,12 @@ constexpr uint32_t noise_seed = 0x6D2B79F5;
 constexpr float one_step_position_x = -0.1361035f;
 constexpr float one_step_tolerance = 0.001f;
 constexpr Budget one_step_budget{
-    .nucleo_f411re = 108, .raspberry_pi_pico_2 = 110, .xiao_esp32c3 = 466, .nrf52840_dk = 177, .nucleo_h753zi = 14};
+    .nucleo_f411re = 45, .raspberry_pi_pico_2 = 48, .xiao_esp32c3 = 356, .nrf52840_dk = 78, .nucleo_h753zi = 3};
 // The distance from the estimate to the true position (20, 10) after 200 steps.
 constexpr float track_error = 0.0f;
 constexpr float track_tolerance = 0.25f;
 constexpr Budget track_200_steps_budget{
-    .nucleo_f411re = 21724, .raspberry_pi_pico_2 = 13036, .xiao_esp32c3 = 88921, .nrf52840_dk = 35278, .nucleo_h753zi = 2518};
+    .nucleo_f411re = 9076, .raspberry_pi_pico_2 = 5531, .xiao_esp32c3 = 60046, .nrf52840_dk = 15949, .nucleo_h753zi = 515};
 
 constexpr float t = time_step_seconds;
 // x = F x: constant velocity.
