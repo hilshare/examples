@@ -46,8 +46,9 @@ Before you compare these with a datasheet:
 
 - The four Arm boards do `float` math on their FPU. The XIAO has no FPU, so its float math runs in
   software, which is why it's way behind on sensor fusion and state estimation.
-- Rust gets the FPU from `thumbv7em-none-eabihf`, from `thumbv8m.main-none-eabihf` with
-  `-C target-cpu=cortex-m33` on the Pico 2, and from `-C target-cpu=cortex-m7` on the Nucleo-H753ZI,
+- Rust gets the FPU from `thumbv7em-none-eabihf` with `-C target-cpu=cortex-m4` on the F411 and the
+  nRF52840-DK, from `thumbv8m.main-none-eabihf` with `-C target-cpu=cortex-m33` on the Pico 2, and
+  from `-C target-cpu=cortex-m7` on the Nucleo-H753ZI,
   which does `f64` in hardware too. C++ gets it from `-mfloat-abi=softfp`, with `-mfpu=fpv5-d16` on
   the Nucleo-H753ZI, because libtock-c only ships a soft-float newlib: your own code uses the FPU,
   but `sinf` and friends still run in software.
@@ -56,8 +57,8 @@ Before you compare these with a datasheet:
 - The two sensor-fusion libraries run different filters (Madgwick in `ahrs`, x-io's own AHRS in
   Fusion), so that pair compares libraries. The two Kalman filters do the same math. Algorithms is
   the same code in both languages, so that's the clean compiler comparison: LLVM vs GCC 13 (with
-  the template flags as they are: Rust uses `-O3` with LTO and fixed addresses, C++ uses `-O2`
-  with no `_FORTIFY_SOURCE` and position-independent code on the Arm boards).
+  the template flags as they are: Rust uses `-O3` with LTO and fixed addresses, C++ uses `-O3`
+  and `-fno-math-errno` with no `_FORTIFY_SOURCE` and position-independent code on the Arm boards).
 - These are warm-cache figures. Even so, `one_update` on the Pico 2 costs 2 to 3 times more,
   compared with its share of `turn_120_degrees`, than it does on the F411. The Pico 2 runs code from
   external flash through a small cache, and a single update pays for misses that a long loop spreads

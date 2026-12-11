@@ -5,7 +5,7 @@ the shortest path across a 64×64 grid map with A*, and a 9-sample median filter
 12-bit sensor samples. Walls every 8 rows make A* wind across the whole map, so the path is 548
 steps. The Rust example runs the same code, so the two figures compare the compilers (LLVM and GCC
 13), not two libraries. Both use the template flags as they are: Rust gets `-O3` with LTO and fixed
-addresses, C++ gets `-O2` and position-independent code on the Arm boards. The times are in
+addresses, C++ gets `-O3`, `-fno-math-errno` and position-independent code on the Arm boards. The times are in
 [the figures](../../README.md#the-figures).
 
 ## What changed from the template
