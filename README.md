@@ -16,6 +16,10 @@ Cortex-M7, and the RISC-V core of the XIAO.
 | **No libraries** | | | |
 | Algorithms | A prime sieve, an A* path across a grid map, and a median filter, written the same way in both languages. Raw CPU speed, and Rust vs C++ head to head. | [plain Rust](rust/algorithms) | [plain C++](cpp/algorithms) |
 
+Curious how the math libraries themselves compare?
+[hilshare/math-benchmarks](https://github.com/hilshare/math-benchmarks) times 14 of them on the
+same boards, with [bar charts for every board](https://hilshare.github.io/math-benchmarks/).
+
 ## The figures
 
 The time of each check on each board, in microseconds, from
